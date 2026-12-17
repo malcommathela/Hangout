@@ -1,0 +1,10 @@
+{
+  "app": "npx tsx bin/app.ts",
+  "watch": {
+    "include": ["**/*.ts"],
+    "exclude": ["README.md", "cdk*.json", "**/*.d.ts", "**/*.js", "test/**", "scripts/**"]
+  },
+  "context": {
+    "stage": "dev"
+  }
+}
