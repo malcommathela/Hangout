@@ -130,6 +130,19 @@ npx cdk destroy --profile hangout -c stage=dev
 
 This removes the API, Lambda, Cognito pool, and tables (tables use `DESTROY` removal), so no ongoing charges remain on a student account.
 
+## Local development with LocalStack
+
+The same CDK stack can be deployed to a local LocalStack emulator with `lstk cdk` and tested with the deployed-E2E script — no real AWS account or costs involved, and the production AWS path is unchanged. See [docs/localstack.md](docs/localstack.md) for setup, feasibility findings (including which LocalStack plan tiers include Cognito/HTTP API), limitations, and verified results.
+
+```bash
+npm install -g @localstack/lstk   # requires Docker running
+lstk start                        # or the Docker fallback documented in docs/localstack.md
+npm run localstack:bootstrap
+npm run localstack:deploy
+# set API_URL / USER_POOL_ID / USER_POOL_CLIENT_ID / AWS_ENDPOINT_URL from stack outputs, then:
+npm run test:e2e:deployed
+```
+
 ## Project layout
 
 - `bin/app.ts` — CDK app entrypoint (stage/region configuration)

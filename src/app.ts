@@ -151,8 +151,14 @@ export function createHandler(repository: Repository) {
     event: APIGatewayProxyEvent,
   ): Promise<APIGatewayProxyResult> => {
     try {
-      const method = event.httpMethod;
-      const path = event.path || "/";
+      const httpContext = (
+        event.requestContext as unknown as {
+          http?: { method?: string; path?: string };
+        }
+      )?.http;
+      const rawPath = (event as unknown as { rawPath?: string }).rawPath;
+      const method = event.httpMethod ?? httpContext?.method ?? "";
+      const path = event.path || rawPath || httpContext?.path || "/";
 
       if (method === "GET" && path === "/health") {
         return respond(200, { status: "ok" });

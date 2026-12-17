@@ -8,3 +8,5 @@ cdk.out/
 .DS_Store
 *.log
 coverage/
+.lstk/
+.localstack/

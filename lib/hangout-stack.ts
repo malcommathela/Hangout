@@ -74,6 +74,9 @@ export class HangoutStack extends cdk.Stack {
       },
       removalPolicy: cdk.RemovalPolicy.DESTROY,
     });
+    const isLocalStack =
+      this.node.tryGetContext("localstack") === true ||
+      this.node.tryGetContext("localstack") === "true";
     const userPoolClient = userPool.addClient("WebClient", {
       userPoolClientName: `${prefix}-web-client`,
       authFlows: { userPassword: true, userSrp: true },
@@ -92,6 +95,11 @@ export class HangoutStack extends cdk.Stack {
         USERS_TABLE: usersTable.tableName,
         GATHERINGS_TABLE: gatheringsTable.tableName,
         PARTICIPATIONS_TABLE: participationsTable.tableName,
+        ...(isLocalStack
+          ? {
+              AWS_ENDPOINT_URL_DYNAMODB: "http://host.docker.internal:4566",
+            }
+          : {}),
       },
       bundling: {
         externalModules: ["@aws-sdk/*"],

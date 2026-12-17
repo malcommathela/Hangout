@@ -10,9 +10,13 @@ const required = (name: string): string => {
 };
 
 const marshallOptions = { removeUndefinedValues: true };
-const client = DynamoDBDocumentClient.from(new DynamoDBClient({}), {
-  marshallOptions,
-});
+const dynamoEndpoint = process.env.AWS_ENDPOINT_URL_DYNAMODB;
+const client = DynamoDBDocumentClient.from(
+  new DynamoDBClient(dynamoEndpoint ? { endpoint: dynamoEndpoint } : {}),
+  {
+    marshallOptions,
+  },
+);
 const repository = new DynamoRepository(
   client,
   required("USERS_TABLE"),

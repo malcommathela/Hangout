@@ -430,8 +430,11 @@ export class DynamoRepository implements Repository {
                 UpdateExpression:
                   "SET confirmedCount = confirmedCount + :one, updatedAt = :now",
                 ConditionExpression:
-                  "attribute_exists(PK) AND #status = :open AND confirmedCount < capacity",
-                ExpressionAttributeNames: { "#status": "status" },
+                  "attribute_exists(PK) AND #status = :open AND confirmedCount < #capacity",
+                ExpressionAttributeNames: {
+                  "#status": "status",
+                  "#capacity": "capacity",
+                },
                 ExpressionAttributeValues: {
                   ":open": "OPEN",
                   ":one": 1,

@@ -10,7 +10,14 @@ import { randomBytes, randomUUID } from "crypto";
 const apiUrl = (process.env.API_URL ?? "").replace(/\/$/, "");
 const userPoolId = process.env.USER_POOL_ID ?? "";
 const userPoolClientId = process.env.USER_POOL_CLIENT_ID ?? "";
-const region = process.env.AWS_REGION ?? process.env.AWS_DEFAULT_REGION ?? "";
+const cognitoEndpoint =
+  process.env.AWS_ENDPOINT_URL_COGNITO_IDENTITY_PROVIDER ??
+  process.env.AWS_ENDPOINT_URL ??
+  undefined;
+const region =
+  process.env.AWS_REGION ??
+  process.env.AWS_DEFAULT_REGION ??
+  (cognitoEndpoint ? "us-east-1" : "");
 const password =
   process.env.E2E_PASSWORD ??
   `HangoutE2e!${randomBytes(9).toString("base64url")}`;
@@ -22,7 +29,19 @@ if (!apiUrl || !userPoolId || !userPoolClientId || !region) {
   process.exit(1);
 }
 
-const cognito = new CognitoIdentityProviderClient({ region });
+const useLocalDummyCredentials =
+  cognitoEndpoint !== undefined &&
+  /localhost|127\.0\.0\.1|host\.localstack\.internal|4566/.test(
+    cognitoEndpoint,
+  ) &&
+  !process.env.AWS_ACCESS_KEY_ID;
+const cognito = new CognitoIdentityProviderClient({
+  region,
+  ...(cognitoEndpoint ? { endpoint: cognitoEndpoint } : {}),
+  ...(useLocalDummyCredentials
+    ? { credentials: { accessKeyId: "test", secretAccessKey: "test" } }
+    : {}),
+});
 const runId = randomUUID().slice(0, 8);
 const city = `E2E-${runId}`;
 const createdUsers: string[] = [];
@@ -330,6 +349,15 @@ async function main(): Promise<void> {
 }
 
 main().catch((err) => {
+  const cause = (err as { cause?: unknown }).cause;
   console.error(err instanceof Error ? err.message : String(err));
+  if (cause) {
+    console.error(
+      "cause:",
+      cause instanceof Error
+        ? `${cause.name}: ${cause.message}`
+        : String(cause),
+    );
+  }
   process.exit(1);
 });
