@@ -326,6 +326,189 @@ export function createHandler(repository: Repository) {
         });
       }
 
+      if (
+        segments.length === 3 &&
+        segments[0] === "gatherings" &&
+        segments[2] === "participations" &&
+        method === "POST"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const gatheringId = segments[1];
+        const gathering = await repository.getGathering(gatheringId);
+        if (!gathering) {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        if (gathering.hostId === userId) {
+          return errorResponse(
+            403,
+            "FORBIDDEN",
+            "Hosts cannot request to join their own gathering",
+          );
+        }
+        if (
+          gathering.status !== "OPEN" ||
+          new Date(gathering.startTime) <= new Date()
+        ) {
+          return errorResponse(
+            409,
+            "GATHERING_NOT_OPEN",
+            "Gathering is not open for requests",
+          );
+        }
+        const now = new Date().toISOString();
+        const participation = {
+          participationId: `${gatheringId}:${userId}`,
+          gatheringId,
+          userId,
+          status: "PENDING" as const,
+          createdAt: now,
+          updatedAt: now,
+        };
+        const created = await repository.createParticipation(participation);
+        if (!created) {
+          return errorResponse(
+            409,
+            "DUPLICATE_REQUEST",
+            "A participation request already exists for this gathering",
+          );
+        }
+        return respond(201, { participation });
+      }
+
+      if (
+        segments.length === 3 &&
+        segments[0] === "gatherings" &&
+        segments[2] === "participations" &&
+        method === "GET"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const gatheringId = segments[1];
+        const gathering = await repository.getGathering(gatheringId);
+        if (!gathering) {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        if (gathering.hostId !== userId) return forbidden();
+        const participations =
+          await repository.listParticipationsForGathering(gatheringId);
+        return respond(200, { participations });
+      }
+
+      if (
+        segments.length === 1 &&
+        segments[0] === "my-participations" &&
+        method === "GET"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const participations =
+          await repository.listParticipationsForUser(userId);
+        return respond(200, { participations });
+      }
+
+      if (
+        segments.length === 5 &&
+        segments[0] === "gatherings" &&
+        segments[2] === "participations" &&
+        (segments[4] === "approve" || segments[4] === "decline") &&
+        method === "POST"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const gatheringId = segments[1];
+        const rawParticipant = segments[3];
+        const participantId = rawParticipant.startsWith(`${gatheringId}:`)
+          ? rawParticipant.slice(gatheringId.length + 1)
+          : rawParticipant.includes(":")
+            ? rawParticipant.slice(rawParticipant.lastIndexOf(":") + 1)
+            : rawParticipant;
+        const gathering = await repository.getGathering(gatheringId);
+        if (!gathering) {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        if (gathering.hostId !== userId) return forbidden();
+        const now = new Date().toISOString();
+
+        if (segments[4] === "approve") {
+          const result = await repository.approveParticipation(
+            gatheringId,
+            participantId,
+            now,
+          );
+          if (result === "NOT_FOUND") {
+            return errorResponse(
+              404,
+              "PARTICIPATION_NOT_FOUND",
+              "Participation request not found",
+            );
+          }
+          if (result === "NOT_PENDING") {
+            return errorResponse(
+              409,
+              "NOT_PENDING",
+              "Participation request is not pending",
+            );
+          }
+          if (result === "FULL") {
+            return errorResponse(
+              409,
+              "GATHERING_FULL",
+              "Gathering is at capacity",
+            );
+          }
+          if (result === "CANCELLED") {
+            return errorResponse(
+              409,
+              "GATHERING_NOT_OPEN",
+              "Gathering is not open for approvals",
+            );
+          }
+          const participation = await repository.getParticipation(
+            gatheringId,
+            participantId,
+          );
+          return respond(200, { participation });
+        }
+
+        const result = await repository.declineParticipation(
+          gatheringId,
+          participantId,
+          now,
+        );
+        if (result === "NOT_FOUND") {
+          return errorResponse(
+            404,
+            "PARTICIPATION_NOT_FOUND",
+            "Participation request not found",
+          );
+        }
+        if (result === "NOT_PENDING") {
+          return errorResponse(
+            409,
+            "NOT_PENDING",
+            "Participation request is not pending",
+          );
+        }
+        const participation = await repository.getParticipation(
+          gatheringId,
+          participantId,
+        );
+        return respond(200, { participation });
+      }
+
       return errorResponse(404, "NOT_FOUND", "Route not found");
     } catch (err) {
       console.error(
