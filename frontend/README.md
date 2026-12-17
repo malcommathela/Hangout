@@ -1,0 +1,75 @@
+# Holiday Hangout Frontend
+
+Next.js + TypeScript implementation of the **Holiday Hangout** Figma design (file inspected via the Figma MCP: pages Cover, Foundations, Components, Desktop Screens with all state variants, Responsive Exploration). UI components are shadcn/ui (Base UI preset, customized with the Figma tokens) and icons are Hugeicons (`@hugeicons/react` + `@hugeicons/core-free-icons`) throughout — no Lucide or other icon sets.
+
+Design tokens from Figma Foundations: Canvas `#F8F5EC`, Paper `#FFFDF8`, Forest `#214839` (hover `#163628`), Ink `#192D25`, Muted `#526159`, Line `#DDDCD0`, Sage `#DFE9DA` (approved/open), Terracotta `#97422E` (emphasis/error), Blush `#F5DFD5`, Butter `#F3E5B9` (pending), Mist `#ECECE5` (cancelled). Typography: Fraunces (display) + Inter (UI). Photography/avatar/brand assets were downloaded from Figma into `public/images/`.
+
+Verified screenshots (Playwright, against LocalStack): [`docs/screenshots/`](../docs/screenshots/) at the repository root.
+
+## Screens
+
+| Route | Figma source | Backend |
+| --- | --- | --- |
+| `/` | Landing page (3:33) | Live examples from `GET /gatherings` |
+| `/sign-up` | Sign up (3:4645) | Cognito SignUp → profile `POST /profile` |
+| `/sign-in` | Mirrors Sign up layout (no sign-in frame exists in Figma — smallest decision, documented below) | Cognito `USER_PASSWORD_AUTH` |
+| `/discover` | Discover (3:6) + Filtered/Empty/Loading/Location variants | `GET /gatherings?city&activityType&from` |
+| `/gatherings/[id]` | Gathering details (3:12) + Pending/Approved/Declined | `GET /gatherings/{id}`, `POST …/participations`, `GET /my-participations` |
+| `/create` | Create gathering (3:17) + Validation/Ready/Published | `POST /gatherings` |
+| `/hosting` | Hosting dashboard (3:21) + Approve/Decline/Cancel states | `GET …/participations`, approve/decline/cancel endpoints |
+| `/my-gatherings` | My gatherings (3:25) | `GET /my-participations` + hosted list (see notes) |
+| `/profile` | Profile (3:29) + Edit/Saved | `GET/POST/PATCH /profile` |
+
+Every state variant in Figma is implemented as a live state (loading skeletons, empty and error panels, pending/approved/declined/cancelled badges, validation errors, confirm-cancellation dialog, saved-profile confirmation). Mobile layouts follow the Responsive Exploration frames.
+
+## Documented decisions where the API/Figma don't fully align
+
+- **Sign-in screen**: Figma has a Sign up frame only. Sign in reuses the same card/layout.
+- **Password field** added to Sign up (Figma frame shows name/email/city only); Cognito requires a password. A confirmation-code step appears only when Cognito reports the user unconfirmed.
+- **Host identity**: public gathering responses deliberately omit host identity, and there is no endpoint to fetch another user's profile or list "gatherings I host." Therefore: details/hosting cards say "Hosted by a neighbor" (never inventing a name), and hosted gatherings are tracked in this browser's localStorage (`hh.hosted.v1`, recorded when you create a gathering) plus a best-effort probe of open gatherings via the host-only participations endpoint. This keeps the existing backend unchanged.
+- **Participant names** on hosting request cards: the API returns user IDs only (privacy by design), so cards show "A neighbor" with the request date.
+- **Search text** on Discover filters fetched results client-side; the API supports city/activity/date server-side.
+- **Placeholder avatar**: the header/profile use the Figma "Alex" portrait asset for every signed-in user (no avatar support in the API).
+- **Sign out** lives on the Profile page (Figma header shows avatar only).
+
+## Run against LocalStack (no real AWS)
+
+1. Start the backend locally (see [`docs/localstack.md`](../docs/localstack.md) — including the `lstk start` port-4548 workaround on this machine and the required CORS allowance):
+
+   ```bash
+   docker run -d --name localstack-hangout -p 4566:4566 \
+     -e LOCALSTACK_AUTH_TOKEN=<your-token> \
+     -e EXTRA_CORS_ALLOWED_ORIGINS=http://localhost:3000 \
+     -v hangout-ls-volume:/var/lib/localstack \
+     -v //var/run/docker.sock:/var/run/docker.sock \
+     localstack/localstack-pro:latest
+   npm run localstack:bootstrap   # from repo root
+   npm run localstack:deploy
+   ```
+
+   `EXTRA_CORS_ALLOWED_ORIGINS=http://localhost:3000` is required: LocalStack blocks browser-originated Cognito calls by default (its log names this exact setting). Without the emulator running, the app shows "Could not reach the Holiday Hangout API. Is LocalStack running?" — it never silently falls back to mocks.
+
+2. Copy `frontend/.env.example` to `frontend/.env.local` and fill in the stack outputs (`ApiUrl`, `UserPoolId`, `UserPoolClientId`) from the deploy. All URLs are environment-driven (`NEXT_PUBLIC_*`); no values are hardcoded in source (the LocalStack defaults in `src/lib/config.ts` are fallback placeholders only).
+
+3. Run the frontend:
+
+   ```bash
+   cd frontend
+   npm install
+   npm run dev        # http://localhost:3000
+   ```
+
+For real AWS later, set the same `NEXT_PUBLIC_*` variables to the deployed API/Cognito values (leave `NEXT_PUBLIC_COGNITO_ENDPOINT` unset) — no code changes needed. Note the browser then needs a credential-less Cognito client configuration from your deployment setup; locally, dummy `test` credentials are used only when the endpoint is a local one.
+
+## Verification
+
+```bash
+npm run lint
+npm run typecheck
+npm run build
+npm run test:e2e     # Playwright against the LocalStack backend (starts `next start` if needed)
+```
+
+The Playwright workflow (`e2e/workflow.spec.ts`) registers extracted users through the real Cognito confirmation flow (reading the locally delivered code from LocalStack logs), creates a gathering as host, requests to join as two participants, approves one and declines the other, cancels a second gathering via the confirmation dialog, edits a profile, and checks the participant's confirmed attendance — at desktop (1440) and mobile (390) viewports, with screenshots under `test-results/screenshots/`.
+
+Backend tests remain at the repository root (`npm test`) and are unaffected.
