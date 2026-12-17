@@ -1,7 +1,14 @@
 import { APIGatewayProxyEvent, APIGatewayProxyResult } from "aws-lambda";
+import { randomUUID } from "crypto";
 import { z, ZodError } from "zod";
 import { Repository } from "./repository";
-import { createProfileSchema, updateProfileSchema } from "./validation";
+import { Gathering } from "./types";
+import {
+  createGatheringSchema,
+  createProfileSchema,
+  discoveryQuerySchema,
+  updateProfileSchema,
+} from "./validation";
 
 function respond(statusCode: number, body: unknown): APIGatewayProxyResult {
   return {
@@ -88,6 +95,57 @@ function unauthorized(): APIGatewayProxyResult {
   return errorResponse(401, "UNAUTHORIZED", "Authentication required");
 }
 
+function publicGathering(gathering: Gathering) {
+  return {
+    gatheringId: gathering.gatheringId,
+    title: gathering.title,
+    description: gathering.description,
+    activityType: gathering.activityType,
+    venueName: gathering.venueName,
+    venueAddress: gathering.venueAddress,
+    city: gathering.city,
+    startTime: gathering.startTime,
+    capacity: gathering.capacity,
+    confirmedCount: gathering.confirmedCount,
+    status: gathering.status,
+    createdAt: gathering.createdAt,
+    updatedAt: gathering.updatedAt,
+  };
+}
+
+function parseQuery<T>(
+  values: Record<string, string | undefined>,
+  schema: z.ZodType<T>,
+): ParseResult<T> {
+  try {
+    return { ok: true, value: schema.parse(values) };
+  } catch (err) {
+    if (err instanceof ZodError) {
+      return {
+        ok: false,
+        response: errorResponse(
+          400,
+          "VALIDATION_ERROR",
+          "Request validation failed",
+          err.issues.map((issue) => ({
+            path: issue.path.join("."),
+            message: issue.message,
+          })),
+        ),
+      };
+    }
+    throw err;
+  }
+}
+
+function forbidden(): APIGatewayProxyResult {
+  return errorResponse(
+    403,
+    "FORBIDDEN",
+    "You do not have permission to perform this action",
+  );
+}
+
 export function createHandler(repository: Repository) {
   return async (
     event: APIGatewayProxyEvent,
@@ -151,6 +209,121 @@ export function createHandler(repository: Repository) {
           return errorResponse(404, "PROFILE_NOT_FOUND", "Profile not found");
         }
         return respond(200, { profile });
+      }
+
+      const segments = path.split("/").filter(Boolean).map(decodeURIComponent);
+
+      if (
+        segments.length === 1 &&
+        segments[0] === "gatherings" &&
+        method === "POST"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const parsed = parseBody(event, createGatheringSchema);
+        if (!parsed.ok) return parsed.response;
+        const now = new Date();
+        if (new Date(parsed.value.startTime) <= now) {
+          return errorResponse(
+            400,
+            "VALIDATION_ERROR",
+            "Request validation failed",
+            [{ path: "startTime", message: "startTime must be in the future" }],
+          );
+        }
+        const nowIso = now.toISOString();
+        const gathering: Gathering = {
+          gatheringId: randomUUID(),
+          hostId: userId,
+          ...parsed.value,
+          confirmedCount: 0,
+          status: "OPEN",
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        await repository.createGathering(gathering);
+        return respond(201, { gathering: publicGathering(gathering) });
+      }
+
+      if (
+        segments.length === 1 &&
+        segments[0] === "gatherings" &&
+        method === "GET"
+      ) {
+        const parsed = parseQuery(
+          event.queryStringParameters ?? {},
+          discoveryQuerySchema,
+        );
+        if (!parsed.ok) return parsed.response;
+        const result = await repository.listOpenGatherings({
+          city: parsed.value.city,
+          activityType: parsed.value.activityType,
+          from: parsed.value.from,
+          limit: parsed.value.limit ?? 20,
+          cursor: parsed.value.cursor,
+        });
+        return respond(200, {
+          gatherings: result.items.map(publicGathering),
+          ...(result.nextCursor ? { nextCursor: result.nextCursor } : {}),
+        });
+      }
+
+      if (
+        segments.length === 2 &&
+        segments[0] === "gatherings" &&
+        method === "GET"
+      ) {
+        const gathering = await repository.getGathering(segments[1]);
+        if (!gathering) {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        return respond(200, { gathering: publicGathering(gathering) });
+      }
+
+      if (
+        segments.length === 3 &&
+        segments[0] === "gatherings" &&
+        segments[2] === "cancel" &&
+        method === "POST"
+      ) {
+        const userId = getUserId(event);
+        if (!userId) return unauthorized();
+        const gatheringId = segments[1];
+        const gathering = await repository.getGathering(gatheringId);
+        if (!gathering) {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        if (gathering.hostId !== userId) return forbidden();
+        const result = await repository.cancelGathering(
+          gatheringId,
+          new Date().toISOString(),
+        );
+        if (result === "NOT_FOUND") {
+          return errorResponse(
+            404,
+            "GATHERING_NOT_FOUND",
+            "Gathering not found",
+          );
+        }
+        if (result === "ALREADY_CANCELLED") {
+          return errorResponse(
+            409,
+            "ALREADY_CANCELLED",
+            "Gathering is already cancelled",
+          );
+        }
+        const updated = await repository.getGathering(gatheringId);
+        return respond(200, {
+          gathering: publicGathering(updated ?? gathering),
+        });
       }
 
       return errorResponse(404, "NOT_FOUND", "Route not found");

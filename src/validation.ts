@@ -21,3 +21,29 @@ export const updateProfileSchema = z
 
 export type CreateProfileInput = z.infer<typeof createProfileSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
+export const createGatheringSchema = z
+  .object({
+    title: z.string().trim().min(1).max(120),
+    description: z.string().trim().min(1).max(1000),
+    activityType: z.string().trim().min(1).max(60),
+    venueName: z.string().trim().min(1).max(120),
+    venueAddress: z.string().trim().min(1).max(200),
+    city: z.string().trim().min(1).max(80),
+    startTime: z.string().datetime({ offset: true }),
+    capacity: z.number().int().min(1).max(1000),
+  })
+  .strict();
+
+export const discoveryQuerySchema = z
+  .object({
+    city: z.string().trim().min(1).max(80).optional(),
+    activityType: z.string().trim().min(1).max(60).optional(),
+    from: z.string().datetime({ offset: true }).optional(),
+    limit: z.coerce.number().int().min(1).max(50).default(20),
+    cursor: z.string().min(1).max(2048).optional(),
+  })
+  .strict();
+
+export type CreateGatheringInput = z.infer<typeof createGatheringSchema>;
+export type DiscoveryQueryInput = z.infer<typeof discoveryQuerySchema>;
