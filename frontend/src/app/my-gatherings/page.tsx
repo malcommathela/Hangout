@@ -1,0 +1,220 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useAuth } from "@/lib/auth";
+import {
+  ApiError,
+  getGathering,
+  listGatheringParticipations,
+  listGatherings,
+  listMyParticipations,
+} from "@/lib/api";
+import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { loadHostedGatherings } from "@/lib/hosted";
+import { Gathering, Participation } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/status-badge";
+import { RequireAuth } from "@/components/require-auth";
+
+interface JoinedRequest {
+  participation: Participation;
+  gathering: Gathering | null;
+}
+
+function statusLine(item: JoinedRequest): string {
+  if (item.gathering?.status === "CANCELLED") return "Cancelled by the host";
+  if (item.participation.status === "PENDING") return "Your request is being reviewed";
+  if (item.participation.status === "APPROVED") return "Your place is confirmed";
+  return "Your request wasn't accepted";
+}
+
+function MyGatheringsContent() {
+  const { validToken, session } = useAuth();
+  const [hosted, setHosted] = useState<Gathering[]>([]);
+  const [joined, setJoined] = useState<JoinedRequest[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const token = await validToken();
+        if (!token) throw new Error("Your session has expired. Please sign in again.");
+        const [hostedList, mine] = await Promise.all([
+          loadHostedGatherings(
+            token,
+            (id) => getGathering(id),
+            (id) => listGatheringParticipations(token, id),
+            () => listGatherings({ limit: 50 }),
+          ),
+          listMyParticipations(token),
+        ]);
+        const joinedList = await Promise.all(
+          mine.participations.map(async (participation) => {
+            try {
+              const result = await getGathering(participation.gatheringId);
+              return { participation, gathering: result.gathering };
+            } catch {
+              return { participation, gathering: null };
+            }
+          }),
+        );
+        if (!cancelled) {
+          setHosted(hostedList);
+          setJoined(joinedList);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof ApiError ? err.message : "Your gatherings could not be loaded.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    if (session) void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [session, validToken]);
+
+  if (loading) {
+    return (
+      <div className="grid gap-6 lg:grid-cols-[380px_1fr]" aria-label="Loading your gatherings">
+        <Skeleton className="h-64 w-full rounded-[20px]" />
+        <Skeleton className="h-64 w-full rounded-[20px]" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="rounded-[20px] border border-line bg-paper p-10 text-center" role="alert">
+        <h2 className="font-display text-3xl text-ink">We couldn&apos;t load your gatherings.</h2>
+        <p className="mt-2 text-muted-text">{error}</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+      <section aria-label="Gatherings you host" className="rounded-[20px] border border-line bg-paper p-5">
+        <h2 className="font-display text-[28px] leading-[34px] text-ink">I&apos;m hosting</h2>
+        {hosted.length === 0 ? (
+          <div className="mt-4">
+            <p className="text-sm text-muted-text">You aren&apos;t hosting anything yet.</p>
+            <Button className="mt-4 rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/create" />}>
+Host a gathering
+</Button>
+          </div>
+        ) : (
+          <>
+            <ul className="mt-4 flex flex-col gap-3">
+              {hosted.map((gathering) => (
+                <li key={gathering.gatheringId}>
+                  <Link
+                    href={`/gatherings/${gathering.gatheringId}`}
+                    className="block rounded-[16px] bg-sage p-4 focus-visible:outline-2 focus-visible:outline-forest"
+                  >
+                    <span className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
+                      {formatDateLabel(gathering.startTime)}
+                    </span>
+                    <span className="mt-1 block font-display text-[22px] leading-[26px] text-ink">{gathering.title}</span>
+                    <span className="mt-1 block text-sm text-muted-text">
+                      {gathering.venueName} · {gathering.confirmedCount} of {gathering.capacity} confirmed
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link href="/hosting" className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
+              Manage hosted gatherings
+              <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
+            </Link>
+          </>
+        )}
+      </section>
+
+      <section aria-label="Gatherings you requested to join" className="rounded-[20px] border border-line bg-paper p-5 sm:p-6">
+        <h2 className="font-display text-[28px] leading-[34px] text-ink">I&apos;ve requested to join</h2>
+        {joined.length === 0 ? (
+          <div className="mt-4">
+            <p className="text-sm text-muted-text">No requests yet. Find a gathering that sounds like you.</p>
+            <Button className="mt-4 rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/discover" />}>
+Discover gatherings
+</Button>
+          </div>
+        ) : (
+          <ul className="mt-4 divide-y divide-line">
+            {joined.map(({ participation, gathering }) => {
+              const displayStatus = gathering?.status === "CANCELLED" ? "CANCELLED" : participation.status;
+              const content = (
+                <>
+                  <span className="relative size-16 shrink-0 overflow-hidden rounded-[12px]">
+                    <Image
+                      src={imageForActivity(gathering?.activityType ?? "", gathering?.title ?? "")}
+                      alt=""
+                      fill
+                      sizes="64px"
+                      className="object-cover"
+                    />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
+                      {gathering ? formatDateLabel(gathering.startTime) : "Gathering"}
+                    </span>
+                    <span className="block truncate font-display text-[22px] leading-[26px] text-ink">
+                      {gathering?.title ?? "A gathering"}
+                    </span>
+                    <span className="block text-sm text-muted-text">
+                      {gathering ? `${gathering.venueName} · ` : ""}
+                      {statusLine({ participation, gathering })}
+                    </span>
+                  </span>
+                  <StatusBadge status={displayStatus} className="shrink-0" />
+                </>
+              );
+              return (
+                <li key={participation.participationId}>
+                  {gathering ? (
+                    <Link href={`/gatherings/${gathering.gatheringId}`} className="flex items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-forest">
+                      {content}
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-4 py-4">{content}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
+  );
+}
+
+export default function MyGatheringsPage() {
+  return (
+    <RequireAuth>
+      <div className="bg-canvas">
+        <div className="mx-auto w-full max-w-[1440px] px-5 py-10 lg:px-28 lg:py-12">
+          <p className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">Your social calendar</p>
+          <h1 className="mt-2 font-display text-5xl leading-[56px] tracking-[-1px] text-ink lg:text-[64px] lg:leading-[68px]">
+            My gatherings
+          </h1>
+          <p className="mt-2 text-muted-text">Keep track of what you&apos;re hosting and the places you&apos;ve requested.</p>
+          <div className="mt-8">
+            <MyGatheringsContent />
+          </div>
+        </div>
+      </div>
+    </RequireAuth>
+  );
+}
