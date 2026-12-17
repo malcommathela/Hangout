@@ -67,6 +67,18 @@ Content-Type: application/json
 
 Discovery errors and validation: invalid bodies return `400 VALIDATION_ERROR` with per-field details; malformed JSON returns `400 INVALID_JSON`; unauthenticated protected routes return `401 UNAUTHORIZED`; ownership failures return `403 FORBIDDEN`.
 
+## Frontend
+
+A Next.js + TypeScript frontend implementing the Holiday Hangout Figma design lives in [`frontend/`](frontend/README.md) (shadcn/ui components customized with the Figma tokens, Hugeicons icons). It runs against the same API and Cognito pool locally via LocalStack:
+
+```bash
+# from repo root: start LocalStack and deploy (see frontend/README.md for the CORS note)
+npm run localstack:bootstrap && npm run localstack:deploy
+cd frontend && npm install && npm run dev   # http://localhost:3000
+```
+
+Playwright end-to-end verification of the full host-to-participant workflow is in `frontend/e2e/` (`cd frontend && npm run test:e2e`); screenshots are in [`docs/screenshots/`](docs/screenshots/). Backend issues #1–#5 remain open until real-AWS deployment is independently verified — the frontend does not change that.
+
 ## Local setup
 
 Requires Node.js 20+ and npm.

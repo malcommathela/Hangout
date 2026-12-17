@@ -1,0 +1,45 @@
+export function formatDateLabel(iso: string): string {
+  const date = new Date(iso);
+  const weekday = new Intl.DateTimeFormat("en-GB", { weekday: "short" }).format(date).toUpperCase();
+  const month = new Intl.DateTimeFormat("en-GB", { month: "short" }).format(date).toUpperCase();
+  const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(date).toUpperCase();
+  return `${weekday}, ${month} ${date.getDate()} · ${time}`;
+}
+
+export function formatLongDate(iso: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    year: "numeric",
+  }).format(new Date(iso));
+}
+
+export function formatTimeRange(iso: string): string {
+  const start = new Date(iso);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const fmt = (d: Date) =>
+    new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(d).toUpperCase();
+  return `${fmt(start)}–${fmt(end)}`;
+}
+
+export function placesLabel(confirmedCount: number, capacity: number): string {
+  const left = Math.max(capacity - confirmedCount, 0);
+  if (left === 0) return "Gathering full";
+  if (left === 1) return "1 place left";
+  return `${left} places left`;
+}
+
+export function imageForActivity(activityType: string, title = ""): string {
+  const text = `${activityType} ${title}`.toLowerCase();
+  if (text.includes("coffee")) return "/images/coffee.png";
+  if (text.includes("walk") || text.includes("outdoor") || text.includes("park")) return "/images/walk.png";
+  if (text.includes("book") || text.includes("read")) return "/images/books.png";
+  if (text.includes("sketch") || text.includes("art") || text.includes("draw")) return "/images/sketch.png";
+  if (text.includes("food") || text.includes("supper") || text.includes("meal") || text.includes("dinner")) return "/images/supper.png";
+  return "/images/landing.png";
+}
+
+export function activityLabel(activityType: string): string {
+  return activityType.toUpperCase();
+}

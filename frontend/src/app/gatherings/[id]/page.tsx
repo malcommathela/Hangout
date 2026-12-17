@@ -1,0 +1,299 @@
+"use client";
+
+import { Suspense, useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import {
+  ArrowLeft01Icon,
+  Calendar01Icon,
+  Location01Icon,
+  ShieldUserIcon,
+  UserGroupIcon,
+} from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { useAuth } from "@/lib/auth";
+import {
+  ApiError,
+  getGathering,
+  listGatheringParticipations,
+  listMyParticipations,
+  requestParticipation,
+} from "@/lib/api";
+import { formatLongDate, formatTimeRange, imageForActivity, placesLabel } from "@/lib/format";
+import { getHostedIds } from "@/lib/hosted";
+import { Gathering, Participation } from "@/lib/types";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { StatusBadge } from "@/components/status-badge";
+
+function GatheringDetailsContent() {
+  const params = useParams<{ id: string }>();
+  const gatheringId = params.id;
+  const { session, ready, validToken } = useAuth();
+  const [gathering, setGathering] = useState<Gathering | null>(null);
+  const [mine, setMine] = useState<Participation | null>(null);
+  const [isHost, setIsHost] = useState(false);
+  const [hostRequests, setHostRequests] = useState<Participation[] | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      setError(null);
+      try {
+        const result = await getGathering(gatheringId);
+        if (cancelled) return;
+        setGathering(result.gathering);
+        if (session) {
+          const token = await validToken();
+          if (token && !cancelled) {
+            const tracked = getHostedIds().includes(gatheringId);
+            if (tracked) {
+              setIsHost(true);
+              listGatheringParticipations(token, gatheringId)
+                .then((r) => !cancelled && setHostRequests(r.participations))
+                .catch(() => undefined);
+            } else {
+              try {
+                const requests = await listGatheringParticipations(token, gatheringId);
+                if (!cancelled) {
+                  setIsHost(true);
+                  setHostRequests(requests.participations);
+                }
+              } catch {
+                // Not the host — expected for participants.
+              }
+            }
+            if (!cancelled) {
+              listMyParticipations(token)
+                .then((r) => {
+                  if (!cancelled) {
+                    setMine(r.participations.find((p) => p.gatheringId === gatheringId) ?? null);
+                  }
+                })
+                .catch(() => undefined);
+            }
+          }
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err instanceof ApiError ? err.message : "This gathering could not be loaded.");
+        }
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    if (ready) void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [gatheringId, session, ready, validToken]);
+
+  async function onRequest() {
+    const token = await validToken();
+    if (!token) return;
+    setBusy(true);
+    setActionError(null);
+    try {
+      const result = await requestParticipation(token, gatheringId);
+      setMine(result.participation);
+    } catch (err) {
+      setActionError(err instanceof ApiError ? err.message : "Your request could not be sent.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (loading) {
+    return (
+      <div className="mx-auto w-full max-w-[1216px] px-5 py-10 lg:px-28" aria-label="Loading gathering">
+        <Skeleton className="h-[380px] w-full rounded-[24px]" />
+        <Skeleton className="mt-8 h-12 w-2/3" />
+        <Skeleton className="mt-4 h-5 w-1/2" />
+      </div>
+    );
+  }
+
+  if (error || !gathering) {
+    return (
+      <div className="mx-auto w-full max-w-[1216px] px-5 py-16 text-center lg:px-28">
+        <h1 className="font-display text-4xl text-ink">We couldn&apos;t find that gathering.</h1>
+        <p className="mt-3 text-muted-text">{error ?? "It may have been cancelled or removed."}</p>
+        <Button className="mt-6 rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/discover" />}>
+Back to discover
+</Button>
+      </div>
+    );
+  }
+
+  const left = Math.max(gathering.capacity - gathering.confirmedCount, 0);
+  const isCancelled = gathering.status === "CANCELLED";
+  const pendingCount = hostRequests?.filter((p) => p.status === "PENDING").length ?? 0;
+
+  return (
+    <div className="bg-canvas">
+      <div className="mx-auto w-full max-w-[1440px] px-5 pb-16 lg:px-28">
+        <Link href="/discover" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} />
+          Back to discover
+        </Link>
+
+        <div className="relative mt-5 h-[280px] overflow-hidden rounded-[24px] lg:h-[380px]">
+          <Image
+            src={imageForActivity(gathering.activityType, gathering.title)}
+            alt=""
+            fill
+            priority
+            sizes="(max-width: 1024px) 100vw, 1216px"
+            className="object-cover"
+          />
+        </div>
+
+        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+          <div>
+            <span className="inline-flex rounded-full bg-blush px-3 py-1 text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
+              {gathering.activityType}
+            </span>
+            <h1 className="mt-4 font-display text-4xl leading-[48px] tracking-[-1px] text-ink sm:text-[56px] sm:leading-[60px]">
+              {gathering.title}
+            </h1>
+            <p className="mt-4 max-w-[640px] text-base leading-6 text-muted-text">{gathering.description}</p>
+
+            <p className="mt-6 flex items-center gap-3">
+              <span className="flex size-10 items-center justify-center rounded-full bg-sage text-forest">
+                <HugeiconsIcon icon={UserGroupIcon} size={18} />
+              </span>
+              <span className="text-[15px] text-ink">
+                <span className="font-semibold">Hosted by a neighbor</span>
+                <span className="block text-sm text-muted-text">A local host · details are shared after your place is confirmed</span>
+              </span>
+            </p>
+
+            <h2 className="mt-10 font-display text-[28px] leading-[34px] text-ink">A little about the evening</h2>
+            <p className="mt-3 max-w-[640px] leading-6 text-muted-text">{gathering.description}</p>
+
+            <p className="mt-6 flex max-w-[640px] items-center gap-2.5 rounded-[16px] bg-sage px-4 py-3.5 text-sm font-medium text-forest">
+              <HugeiconsIcon icon={ShieldUserIcon} size={18} className="shrink-0" />
+              Coming solo? Most people do. Your host will be there to welcome you.
+            </p>
+          </div>
+
+          <aside className="h-fit rounded-[20px] border border-line bg-paper p-6 lg:sticky lg:top-24">
+            <h2 className="font-display text-[28px] leading-[34px] text-ink">The details</h2>
+            <ul className="mt-5 flex flex-col gap-5">
+              <li className="flex gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
+                  <HugeiconsIcon icon={Calendar01Icon} size={20} />
+                </span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-ink">{formatLongDate(gathering.startTime)}</span>
+                  <span className="block text-sm text-muted-text">
+                    {formatTimeRange(gathering.startTime)} · {gathering.city} time
+                  </span>
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
+                  <HugeiconsIcon icon={Location01Icon} size={20} />
+                </span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-ink">
+                    {gathering.venueName} · Public venue
+                  </span>
+                  <span className="block text-sm text-muted-text">{gathering.venueAddress}</span>
+                </span>
+              </li>
+              <li className="flex gap-3">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
+                  <HugeiconsIcon icon={UserGroupIcon} size={20} />
+                </span>
+                <span>
+                  <span className="block text-[15px] font-semibold text-ink">{placesLabel(gathering.confirmedCount, gathering.capacity)}</span>
+                  <span className="block text-sm text-muted-text">Small group, with host approval</span>
+                </span>
+              </li>
+            </ul>
+
+            <div className="mt-6 border-t border-line pt-5">
+              {isCancelled ? (
+                <>
+                  <StatusBadge status="CANCELLED" />
+                  <p className="mt-3 text-sm text-muted-text">This gathering was cancelled by its host.</p>
+                </>
+              ) : isHost ? (
+                <>
+                  <p className="text-sm font-semibold text-forest">You&apos;re hosting this gathering.</p>
+                  <p className="mt-1 text-sm text-muted-text">
+                    {pendingCount > 0 ? `${pendingCount} request${pendingCount === 1 ? "" : "s"} waiting for your reply.` : "No requests are waiting right now."}
+                  </p>
+                  <Button className="mt-4 h-11 w-full rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover" render={<Link href="/hosting" />}>
+Manage requests
+</Button>
+                </>
+              ) : mine ? (
+                <>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-ink">Your request</span>
+                    <StatusBadge status={mine.status} />
+                  </div>
+                  <p className="mt-2 text-sm text-muted-text">
+                    {mine.status === "PENDING" && "The host will review your request before your place is confirmed."}
+                    {mine.status === "APPROVED" && "You're in! Your place at this gathering is confirmed."}
+                    {mine.status === "DECLINED" && "The host wasn't able to accept this request. Other gatherings may fit better."}
+                  </p>
+                  <Button disabled className="mt-4 h-11 w-full rounded-full bg-mist text-sm font-semibold text-muted-text">
+                    {mine.status === "PENDING" ? "Request sent" : mine.status === "APPROVED" ? "Place confirmed" : "Request declined"}
+                  </Button>
+                </>
+              ) : session ? (
+                <>
+                  <Button
+                    type="button"
+                    disabled={busy || left === 0}
+                    onClick={onRequest}
+                    className="h-11 w-full rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover disabled:bg-mist disabled:text-muted-text"
+                  >
+                    {busy ? "Sending request…" : left === 0 ? "Gathering is full" : "Request to join"}
+                  </Button>
+                  <p className="mt-3 text-sm text-muted-text">Your host will review your request before your place is confirmed.</p>
+                </>
+              ) : (
+                <>
+                  <Button className="h-11 w-full rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover" render={<Link href="/sign-in" />}>
+Sign in to request a place
+</Button>
+                  <p className="mt-3 text-sm text-muted-text">Your host will review your request before your place is confirmed.</p>
+                </>
+              )}
+              {actionError && (
+                <p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium text-terracotta">
+                  {actionError}
+                </p>
+              )}
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function GatheringDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto w-full max-w-[1216px] px-5 py-10 lg:px-28" aria-label="Loading gathering">
+          <Skeleton className="h-[380px] w-full rounded-[24px]" />
+          <Skeleton className="mt-8 h-12 w-2/3" />
+        </div>
+      }
+    >
+      <GatheringDetailsContent />
+    </Suspense>
+  );
+}
