@@ -5,11 +5,9 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight01Icon,
-  Chat01Icon,
   HeartIcon,
-  Search01Icon,
-  ShieldUserIcon,
-  SparklesIcon,
+  Location01Icon,
+  Tick01Icon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -22,27 +20,36 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const whyItems = [
   {
-    icon: HeartIcon,
+    icon: UserGroupIcon,
+    iconClass: "bg-butter text-terracotta",
     title: "Belonging",
-    body: "Small groups, first names, and hosts who remember yours. New to London or not, you will be expected — in the best way.",
+    body: "Find a welcoming space where you can be yourself. Our gatherings are intentionally small to foster real conversation and a sense of community.",
   },
   {
-    icon: Chat01Icon,
+    icon: HeartIcon,
+    iconClass: "bg-blush text-terracotta",
     title: "Friendship",
-    body: "Conversation comes easier side by side: over coffee, a walk or a board game, there's always something to talk about.",
+    body: "Build lasting relationships. Whether you're new to the city or just looking to expand your circle, you'll meet people who want to connect.",
   },
   {
-    icon: SparklesIcon,
-    title: "Human connection",
-    body: "No feeds, no followers, no performance. Just a few people, a public place, and an hour or two of real company.",
+    icon: Location01Icon,
+    iconClass: "bg-sage text-forest",
+    title: "Human Connection",
+    body: "Meet in person. Step away from the screen and share a meal, a walk or a game with people near you.",
   },
 ];
 
 const howSteps = [
-  { number: "1", title: "Discover", body: "Find a small gathering near you that fits your week." },
-  { number: "2", title: "Request to join", body: "Ask for a place — it only takes a moment." },
-  { number: "3", title: "Host approves", body: "Your host reviews requests and confirms who's coming." },
-  { number: "4", title: "Meet", body: "Show up as you are, in a public place, and enjoy the company." },
+  { number: "1", title: "Discover", body: "Browse curated, small-group gatherings happening in your city." },
+  { number: "2", title: "Request to join", body: "Send a quick request to the host to ensure a good fit." },
+  { number: "3", title: "Host approves", body: "Once approved, you'll receive all the details you need." },
+  { number: "4", title: "Meet in person", body: "Show up, share a meal or activity, and make real friends." },
+];
+
+const hostChecklist = [
+  "Full control over guest list and capacity",
+  "Safe, moderated community",
+  "Build your host trust score",
 ];
 
 function spotsLeft(gathering: Gathering): string {
@@ -72,11 +79,11 @@ export default function LandingPage() {
     };
   }, []);
 
-  const previews = examples.slice(0, 3);
+  const previews = examples.slice(0, 4);
 
   return (
     <div className="bg-canvas">
-      <section className="mx-auto grid w-full max-w-[1280px] items-center gap-10 px-5 pt-14 pb-16 lg:grid-cols-2 lg:px-10 lg:pt-20 lg:pb-24">
+      <section className="mx-auto grid w-full max-w-[1280px] items-center gap-16 px-5 pt-14 pb-16 lg:grid-cols-2 lg:px-10 lg:pt-32 lg:pb-20">
         <div>
           <h1 className="font-display text-[52px] leading-[1.05] font-black tracking-tight text-ink sm:text-6xl lg:text-[72px]">
             Find your people.
@@ -87,7 +94,7 @@ export default function LandingPage() {
             Join welcoming, small in-person gatherings in London. Make real friends and feel less lonely, one meetup at a time.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Button render={<Link href="/discover" />} className="h-[52px] rounded-full bg-forest px-8 text-base font-semibold text-white transition hover:-translate-y-px hover:bg-forest-hover">
+            <Button render={<Link href="/discover" />} className="h-[52px] rounded-full bg-forest px-8 text-base font-semibold text-white shadow-[0_10px_24px_rgba(196,82,42,0.35)] transition hover:-translate-y-px hover:bg-forest-hover">
               Discover Gatherings
             </Button>
             <Button render={<Link href="/create" />} variant="outline" className="h-[52px] rounded-full border-terracotta bg-canvas px-8 text-base font-semibold text-terracotta transition hover:-translate-y-px hover:bg-canvas">
@@ -96,20 +103,20 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[480px] lg:h-[540px]" aria-hidden="true">
-          <div className="absolute top-[6%] left-0 w-[46%] rotate-[-3deg] rounded-xl bg-white p-2 shadow-[0_16px_40px_rgba(28,21,16,0.18)]">
-            <Image src="/images/alex.png" alt="" width={400} height={520} className="aspect-[3/4] w-full rounded-lg object-cover" />
+        <div className="relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[480px] lg:h-[600px]" aria-hidden="true">
+          <div className="absolute top-[10%] left-0 z-10 w-[55%] rotate-[-3deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <Image src="/images/alex.png" alt="" width={400} height={500} className="aspect-[4/5] w-full rounded-xl object-cover" />
           </div>
-          <div className="absolute top-0 right-0 w-[54%] rotate-[2deg] rounded-xl bg-white p-2 shadow-[0_16px_40px_rgba(28,21,16,0.18)]">
-            <Image src="/images/seed/dinner.jpg" alt="" width={460} height={340} className="aspect-[4/3] w-full rounded-lg object-cover" />
+          <div className="absolute top-0 right-[5%] z-20 w-[50%] rotate-[2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <Image src="/images/seed/dinner.jpg" alt="" width={460} height={460} className="aspect-square w-full rounded-xl object-cover" />
           </div>
-          <div className="absolute right-[4%] bottom-0 w-[58%] rotate-[-2deg] rounded-xl bg-white p-2 shadow-[0_16px_40px_rgba(28,21,16,0.18)]">
-            <Image src="/images/landing.png" alt="" width={480} height={330} className="aspect-[3/2] w-full rounded-lg object-cover" />
+          <div className="absolute right-[15%] bottom-[5%] z-30 w-[60%] rotate-[-2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <Image src="/images/landing.png" alt="" width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-cover" />
           </div>
         </div>
       </section>
 
-      <section aria-label="Upcoming gatherings ticker" className="border-y border-line bg-white py-5">
+      <section aria-label="Upcoming gatherings ticker" className="border-y border-line bg-white py-6">
         {loading ? (
           <div className="mx-auto flex w-full max-w-[1280px] gap-4 overflow-hidden px-5 lg:px-10" aria-label="Loading gatherings">
             {[0, 1, 2, 3].map((i) => (
@@ -117,24 +124,26 @@ export default function LandingPage() {
             ))}
           </div>
         ) : examples.length > 0 ? (
-          <div className="flex gap-4 overflow-x-auto px-5 pb-1 lg:px-10">
-            {examples.map((gathering) => (
-              <Link
-                key={gathering.gatheringId}
-                href={`/gatherings/${gathering.gatheringId}`}
-                className="flex shrink-0 items-center gap-3 rounded-full border border-line bg-mist py-1.5 pr-5 pl-1.5 transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(28,21,16,0.10)]"
-              >
-                <span className="relative size-11 shrink-0 overflow-hidden rounded-full">
-                  <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="44px" className="object-cover" />
-                </span>
-                <span>
-                  <span className="block max-w-[220px] truncate text-[15px] font-semibold text-ink">{gathering.title}</span>
-                  <span className="block text-[13px] text-muted-text">
-                    {formatDateLabel(gathering.startTime)} · <span className="font-semibold text-terracotta">{spotsLeft(gathering)}</span>
+          <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div className="flex w-max px-5 lg:px-10">
+              {examples.map((gathering) => (
+                <Link
+                  key={gathering.gatheringId}
+                  href={`/gatherings/${gathering.gatheringId}`}
+                  className="mr-4 flex shrink-0 items-center gap-3 rounded-full border border-line bg-mist py-2 pr-6 pl-2 transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(28,21,16,0.10)]"
+                >
+                  <span className="relative size-12 shrink-0 overflow-hidden rounded-full">
+                    <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="48px" className="object-cover" />
                   </span>
-                </span>
-              </Link>
-            ))}
+                  <span>
+                    <span className="block max-w-[220px] truncate text-sm font-semibold text-ink">{gathering.title}</span>
+                    <span className="block text-xs text-muted-text">
+                      {formatDateLabel(gathering.startTime)} · <span className="font-semibold text-terracotta">{spotsLeft(gathering)}</span>
+                    </span>
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         ) : (
           <p className="px-5 text-center text-sm text-muted-text lg:px-10">
@@ -143,107 +152,124 @@ export default function LandingPage() {
         )}
       </section>
 
-      <section className="mx-auto w-full max-w-[1280px] px-5 py-16 lg:px-10 lg:py-24">
-        <div className="flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs font-bold tracking-[0.14em] text-terracotta uppercase">Gathering previews</p>
-            <h2 className="mt-2 font-display text-4xl font-bold text-ink lg:text-5xl">Upcoming in London</h2>
-          </div>
-          <Link href="/discover" className="flex items-center gap-1.5 text-[15px] font-semibold text-terracotta">
-            Explore all gatherings
-            <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
-          </Link>
-        </div>
-        {loading ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-3" aria-label="Loading gatherings">
-            {[0, 1, 2].map((i) => (
-              <div key={i} className="overflow-hidden rounded-xl border border-line bg-white">
-                <Skeleton className="h-44 w-full rounded-none" />
-                <div className="flex flex-col gap-2 p-5">
-                  <Skeleton className="h-4 w-32" />
-                  <Skeleton className="h-7 w-48" />
-                  <Skeleton className="h-4 w-40" />
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : previews.length > 0 ? (
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
-            {previews.map((gathering) => (
-              <GatheringCard key={gathering.gatheringId} gathering={gathering} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-10 rounded-xl border border-line bg-white p-10 text-center">
-            <p className="font-display text-2xl font-bold text-ink">New gatherings are being planned.</p>
-            <p className="mt-2 text-muted-text">Be the first to host something small and welcoming near you.</p>
-          </div>
-        )}
-      </section>
-
-      <section className="border-y border-line bg-white">
-        <div className="mx-auto w-full max-w-[1280px] px-5 py-16 lg:px-10 lg:py-24">
-          <p className="text-xs font-bold tracking-[0.14em] text-terracotta uppercase">Why Holiday Hangout</p>
-          <h2 className="mt-2 max-w-[640px] font-display text-4xl leading-[1.1] font-bold text-ink lg:text-5xl">
-            Good company is closer than you think.
-          </h2>
-          <div className="mt-12 grid gap-10 md:grid-cols-3">
+      <section className="bg-canvas">
+        <div className="mx-auto w-full max-w-[1280px] px-5 py-20 text-center lg:px-10 lg:py-32">
+          <h2 className="font-display text-4xl font-bold text-ink lg:text-5xl">Why Holiday Hangout?</h2>
+          <p className="mx-auto mt-4 max-w-[640px] leading-[1.6] text-muted-text">
+            We believe that real human connection is the antidote to loneliness. Our platform is designed to bring people together in intimate, authentic settings.
+          </p>
+          <div className="mt-14 grid gap-10 md:grid-cols-3">
             {whyItems.map((item) => (
-              <article key={item.title}>
-                <span className="flex size-12 items-center justify-center rounded-full bg-blush text-terracotta">
-                  <HugeiconsIcon icon={item.icon} size={24} />
+              <article key={item.title} className="flex flex-col items-center">
+                <span className={`flex size-14 items-center justify-center rounded-2xl ${item.iconClass}`}>
+                  <HugeiconsIcon icon={item.icon} size={26} />
                 </span>
                 <h3 className="mt-5 font-display text-2xl font-bold text-ink">{item.title}</h3>
-                <p className="mt-3 leading-[1.6] text-muted-text">{item.body}</p>
+                <p className="mt-3 max-w-[300px] leading-[1.6] text-muted-text">{item.body}</p>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      <section id="how-it-works" className="mx-auto w-full max-w-[1280px] scroll-mt-20 px-5 py-16 lg:px-10 lg:py-24">
-        <p className="text-xs font-bold tracking-[0.14em] text-terracotta uppercase">How it works</p>
-        <h2 className="mt-2 font-display text-4xl font-bold text-ink lg:text-5xl">From screen to table</h2>
-        <ol className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {howSteps.map((step, index) => (
-            <li key={step.number} className="relative">
-              <span className="flex size-11 items-center justify-center rounded-full bg-forest font-display text-lg font-bold text-white">
-                {step.number}
-              </span>
-              {index < howSteps.length - 1 && (
-                <span aria-hidden="true" className="absolute top-5 left-14 hidden h-px w-[calc(100%-56px)] bg-line lg:block" />
-              )}
-              <h3 className="mt-5 font-display text-[22px] font-bold text-ink">{step.title}</h3>
-              <p className="mt-2 leading-[1.6] text-muted-text">{step.body}</p>
-            </li>
-          ))}
-        </ol>
-        <p className="mt-10 flex flex-wrap items-center gap-2 text-sm text-muted-text">
-          <HugeiconsIcon icon={ShieldUserIcon} size={18} className="text-terracotta" />
-          Gatherings meet in public places, and hosts approve every request — so you always know who&apos;s coming.
-        </p>
+      <section id="how-it-works" className="scroll-mt-20 bg-mist">
+        <div className="mx-auto w-full max-w-[1280px] px-5 py-20 lg:px-10 lg:py-32">
+          <h2 className="font-display text-4xl font-bold text-ink lg:text-5xl">How it works</h2>
+          <ol className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {howSteps.map((step) => (
+              <li key={step.number} className="rounded-2xl border border-line bg-white p-8">
+                <span className="flex size-14 items-center justify-center rounded-full bg-forest font-display text-xl font-bold text-white">
+                  {step.number}
+                </span>
+                <h3 className="mt-6 font-display text-[22px] font-bold text-ink">{step.title}</h3>
+                <p className="mt-2 leading-[1.6] text-muted-text">{step.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
       </section>
 
-      <section className="bg-forest px-5 py-16 text-center lg:py-24">
-        <h2 className="mx-auto max-w-[720px] font-display text-4xl leading-[1.1] font-bold text-white lg:text-5xl">
-          Host something small. Make someone&apos;s week.
-        </h2>
-        <p className="mx-auto mt-4 max-w-[520px] leading-[1.6] text-white/85">
-          A coffee, a walk, a table for six — the best plans start with one person saying “join me”.
-        </p>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Button render={<Link href="/create" />} className="h-[52px] rounded-full bg-white px-8 text-base font-semibold text-terracotta transition hover:-translate-y-px hover:bg-white/90">
-            Host an Event
-          </Button>
-          <Button render={<Link href="/discover" />} variant="outline" className="h-[52px] rounded-full border-white/70 bg-transparent px-8 text-base font-semibold text-white transition hover:-translate-y-px hover:bg-transparent">
-            Discover Gatherings
-          </Button>
+      <section className="bg-canvas">
+        <div className="mx-auto w-full max-w-[1280px] px-5 py-20 lg:px-10 lg:py-32">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-display text-4xl font-bold text-ink lg:text-5xl">Live in London</h2>
+              <p className="mt-3 max-w-[560px] leading-[1.6] text-muted-text">
+                Discover upcoming gatherings hosted by locals. From dinner parties to park walks, find your next great afternoon.
+              </p>
+            </div>
+            <Button render={<Link href="/discover" />} variant="outline" className="h-11 rounded-full border-terracotta bg-transparent px-6 text-sm font-semibold text-terracotta hover:bg-transparent">
+              View all gatherings
+              <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
+            </Button>
+          </div>
+          {loading ? (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading gatherings">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="overflow-hidden rounded-xl border border-line bg-white">
+                  <Skeleton className="h-44 w-full rounded-none" />
+                  <div className="flex flex-col gap-2 p-5">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="h-7 w-48" />
+                    <Skeleton className="h-4 w-40" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : previews.length > 0 ? (
+            <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+              {previews.map((gathering) => (
+                <GatheringCard key={gathering.gatheringId} gathering={gathering} />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-10 rounded-xl border border-line bg-white p-10 text-center">
+              <p className="font-display text-2xl font-bold text-ink">New gatherings are being planned.</p>
+              <p className="mt-2 text-muted-text">Be the first to host something small and welcoming near you.</p>
+            </div>
+          )}
         </div>
-        <p className="mt-8 flex items-center justify-center gap-2 text-sm text-white/70">
-          <HugeiconsIcon icon={Search01Icon} size={16} />
-          <HugeiconsIcon icon={UserGroupIcon} size={16} />
-          Small groups · Public places · Host approved
+      </section>
+
+      <section className="bg-white">
+        <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:px-10 lg:py-32">
+          <div className="relative mx-auto w-full max-w-[460px] rotate-[-1deg] rounded-[2rem] border-8 border-mist bg-white shadow-[0_16px_40px_rgba(28,21,16,0.14)]">
+            <Image src="/images/seed/dinner.jpg" alt="Friends sharing a meal hosted by a neighbor" width={640} height={800} className="aspect-[4/5] w-full rounded-[1.6rem] object-cover" />
+          </div>
+          <div>
+            <h2 className="font-display text-4xl leading-[1.1] font-bold text-ink lg:text-5xl">Open your doors. Grow your community.</h2>
+            <p className="mt-4 max-w-[520px] leading-[1.6] text-muted-text">
+              Hosting a gathering is the easiest way to meet people who share your interests. Whether it&apos;s a home-cooked dinner, a local pub quiz, or a Sunday walk, you set the tone and choose who joins.
+            </p>
+            <ul className="mt-7 flex flex-col gap-3.5">
+              {hostChecklist.map((item) => (
+                <li key={item} className="flex items-center gap-3 text-[15px] font-medium text-ink">
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-sage text-forest">
+                    <HugeiconsIcon icon={Tick01Icon} size={16} />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Button render={<Link href="/create" />} className="mt-9 h-[52px] rounded-full bg-forest px-8 text-base font-semibold text-white shadow-[0_10px_24px_rgba(196,82,42,0.35)] transition hover:-translate-y-px hover:bg-forest-hover">
+              Become a Host
+            </Button>
+          </div>
+        </div>
+      </section>
+
+      <section className="relative overflow-hidden bg-forest px-5 py-24 text-center lg:py-32">
+        <span aria-hidden="true" className="pointer-events-none absolute -top-24 -left-24 size-72 rounded-full border-[24px] border-white/10" />
+        <span aria-hidden="true" className="pointer-events-none absolute -right-20 -bottom-28 size-80 rounded-full border-[24px] border-white/10" />
+        <h2 className="relative mx-auto max-w-[720px] font-display text-4xl leading-[1.1] font-bold text-white lg:text-6xl">
+          Ready to find your people?
+        </h2>
+        <p className="relative mx-auto mt-4 max-w-[560px] leading-[1.6] text-white/90">
+          Join thousands of others in London who are making genuine connections every day.
         </p>
+        <Button render={<Link href="/sign-up" />} className="relative mt-9 h-[52px] rounded-full bg-canvas px-8 text-base font-semibold text-terracotta transition hover:-translate-y-px hover:bg-canvas">
+          Join for free
+        </Button>
       </section>
     </div>
   );
