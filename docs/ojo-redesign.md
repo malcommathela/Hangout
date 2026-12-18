@@ -21,12 +21,25 @@ The frontend design was revamped from the OJO project **Holiday Hangout UI/U** (
 - **My gatherings**: Upcoming / Past tabs over the existing hosted + requested data.
 - All other screens (Discover, Details, Hosting, Profile) inherit the new system (buttons, inputs with terracotta focus, badges, headings).
 
+## Round 2: all screens explored (per-screen spec from the OJO agent)
+
+A follow-up `ojo chat` request retrieved source-level per-screen layouts for all 9 pages. Corrections and additions applied from it:
+
+- **Ticker**: the OJO ticker is a manually scrollable row with the scrollbar hidden (`overflow-x-auto` + `::-webkit-scrollbar{display:none}`), **not** an auto-scrolling marquee — implemented exactly that (the visible scrollbar in the first revamp was reported as an error and is gone).
+- **Why Holiday Hangout?** now matches the OJO layout/copy: centered heading, the “antidote to loneliness” subtext, and Belonging / Friendship / Human Connection with tinted icon squares.
+- **Section order**: Why → How it works (surface cards, numbered circles) → Live in London (4-col previews) → Host Promotion (“Open your doors. Grow your community.” with checklist) → terracotta final CTA (“Ready to find your people?”).
+- **Discover**: left filter sidebar (Categories, When, City, Spots-available-only toggle; mobile collapsible panel), 6-skeleton loading grid, spec empty state.
+- **Details**: category + status badges, “About your host” card, **Add to Calendar** for approved guests (real `.ics` download generated client-side), and “More gatherings you might like” related row.
+- **Hosting**: Active/Past underline tabs, horizontal gathering rows with thumbnails and pulsing pending badges, sage Approve (disabled at capacity) / outlined Decline.
+- **My Gatherings**: Upcoming / Past / **Saved** tabs — Saved is implemented honestly as device-local bookmarks (heart on Details, localStorage), with the spec's relative-time sub-row on upcoming items.
+- **Profile**: real stats strip (Attended = approved count, Hosted, Days Active from `createdAt`) and member-since line.
+- **Create**: category icon tiles and a capacity stepper.
+
 ## Intentional deviations (API limits, not design choices)
 
 - No **photo upload** step in Create — the gathering API has no image field/upload.
-- No **Saved** tab in My Gatherings and no profile stats/reviews/social sign-in — the backend has no saved-items, stats, reviews, or social-auth endpoints. Nothing was faked.
-- Map toggle on Discover omitted (no map integration in scope).
-- Multi-step signup interest/location steps are client-side groupings of the existing single profile creation.
+- No **Drafts** tab in Hosting, **reviews** in Profile, **social sign-in** (no Google/Apple IdP configured), **distance slider/map toggle** on Discover (no geo data), or **duration/withdraw** controls — the backend has no endpoints for them. Nothing was faked; toggles that exist (spots-only) are functional filters.
+- Multi-step signup/create wizards are client-side groupings of the existing single-call APIs; the borough select is kept as a free-text city to stay consistent with the profile/discovery `city` field.
 
 ## Verification
 
