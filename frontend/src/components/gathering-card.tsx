@@ -9,7 +9,7 @@ export function GatheringCard({ gathering, className }: { gathering: Gathering; 
     <Link
       href={`/gatherings/${gathering.gatheringId}`}
       className={cn(
-        "group block overflow-hidden rounded-[20px] border border-line bg-paper shadow-[0_1px_2px_rgba(25,45,37,0.05)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(25,45,37,0.10)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+        "group block overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(28,21,16,0.08)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,21,16,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
         className,
       )}
     >
@@ -27,7 +27,7 @@ export function GatheringCard({ gathering, className }: { gathering: Gathering; 
           <p className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
             {formatDateLabel(gathering.startTime)}
           </p>
-          <span className="rounded-full bg-sage px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-forest">
+          <span className="rounded-full bg-blush px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-terracotta">
             {placesLabel(gathering.confirmedCount, gathering.capacity)}
           </span>
         </div>

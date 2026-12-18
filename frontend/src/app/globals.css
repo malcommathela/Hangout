@@ -7,18 +7,20 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-canvas: #f8f5ec;
-  --color-paper: #fffdf8;
-  --color-forest: #214839;
-  --color-forest-hover: #163628;
-  --color-ink: #192d25;
-  --color-muted-text: #526159;
-  --color-line: #dddcd0;
-  --color-sage: #dfe9da;
-  --color-terracotta: #97422e;
-  --color-blush: #f5dfd5;
-  --color-butter: #f3e5b9;
-  --color-mist: #ecece5;
+  --color-canvas: #faf7f2;
+  --color-paper: #ffffff;
+  --color-forest: #c4522a;
+  --color-forest-hover: #a8441f;
+  --color-ink: #1c1510;
+  --color-muted-text: #8a7f77;
+  --color-line: #ece3d6;
+  --color-sage: #dce8dc;
+  --color-terracotta: #c4522a;
+  --color-blush: #f9e8e0;
+  --color-butter: #f7e7c8;
+  --color-mist: #f0ebe3;
+  --color-amber-brand: #e8a44a;
+  --color-stone-surface: #f0ebe3;
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
   --font-mono: var(--font-geist-mono);
@@ -62,30 +64,30 @@
 }
 
 :root {
-  --background: #f8f5ec;
-  --foreground: #192d25;
-  --card: #fffdf8;
-  --card-foreground: #192d25;
-  --popover: #fffdf8;
-  --popover-foreground: #192d25;
-  --primary: #214839;
-  --primary-foreground: #fffdf8;
-  --secondary: #dfe9da;
-  --secondary-foreground: #214839;
-  --muted: #ecece5;
-  --muted-foreground: #526159;
-  --accent: #f3e5b9;
-  --accent-foreground: #192d25;
-  --destructive: #97422e;
-  --border: #dddcd0;
-  --input: #dddcd0;
-  --ring: #214839;
+  --background: #faf7f2;
+  --foreground: #1c1510;
+  --card: #ffffff;
+  --card-foreground: #1c1510;
+  --popover: #ffffff;
+  --popover-foreground: #1c1510;
+  --primary: #c4522a;
+  --primary-foreground: #ffffff;
+  --secondary: #f0ebe3;
+  --secondary-foreground: #1c1510;
+  --muted: #f0ebe3;
+  --muted-foreground: #8a7f77;
+  --accent: #f7e7c8;
+  --accent-foreground: #1c1510;
+  --destructive: #c4522a;
+  --border: #ece3d6;
+  --input: #ece3d6;
+  --ring: #c4522a;
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
   --chart-4: oklch(0.371 0 0);
   --chart-5: oklch(0.269 0 0);
-  --radius: 1.25rem;
+  --radius: 0.75rem;
   --sidebar: oklch(0.985 0 0);
   --sidebar-foreground: oklch(0.145 0 0);
   --sidebar-primary: oklch(0.205 0 0);
@@ -139,5 +141,9 @@
   }
   html {
     @apply font-sans;
+  }
+  .font-display {
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 }

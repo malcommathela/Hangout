@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { Fraunces, Inter } from "next/font/google";
+import { Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/lib/auth";
 import { SiteFooter } from "@/components/site-footer";
@@ -12,9 +12,10 @@ const inter = Inter({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const fraunces = Playfair_Display({
   variable: "--font-display",
   subsets: ["latin"],
+  weight: ["700", "800", "900"],
   display: "swap",
 });
 
