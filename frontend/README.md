@@ -1,8 +1,6 @@
 # Holiday Hangout Frontend
 
-Next.js + TypeScript implementation of the **Holiday Hangout** Figma design (file inspected via the Figma MCP: pages Cover, Foundations, Components, Desktop Screens with all state variants, Responsive Exploration). UI components are shadcn/ui (Base UI preset, customized with the Figma tokens) and icons are Hugeicons (`@hugeicons/react` + `@hugeicons/core-free-icons`) throughout — no Lucide or other icon sets.
-
-Design tokens from Figma Foundations: Canvas `#F8F5EC`, Paper `#FFFDF8`, Forest `#214839` (hover `#163628`), Ink `#192D25`, Muted `#526159`, Line `#DDDCD0`, Sage `#DFE9DA` (approved/open), Terracotta `#97422E` (emphasis/error), Blush `#F5DFD5`, Butter `#F3E5B9` (pending), Mist `#ECECE5` (cancelled). Typography: Fraunces (display) + Inter (UI). Photography/avatar/brand assets were downloaded from Figma into `public/images/`.
+Next.js + TypeScript implementation of the **Holiday Hangout** design. The visual system now follows the **OJO redesign “Holiday Hangout UI/U”** (see [`docs/ojo-redesign.md`](../docs/ojo-redesign.md) for provenance and adaptations): warm cream canvas `#FAF7F2`, ink `#1C1510`, terracotta primary `#C4522A`, muted `#8A7F77`, stone `#F0EBE3`, Playfair Display display type + Inter UI. It originally implemented the Figma design (Fraunces + sage/forest palette), whose photography assets remain in `public/images/`. UI components are shadcn/ui (Base UI preset, customized with these tokens) and icons are Hugeicons (`@hugeicons/react` + `@hugeicons/core-free-icons`) throughout — no Lucide or other icon sets.
 
 Verified screenshots (Playwright, against LocalStack): [`docs/screenshots/`](../docs/screenshots/) at the repository root.
 
@@ -10,22 +8,22 @@ Verified screenshots (Playwright, against LocalStack): [`docs/screenshots/`](../
 
 | Route | Figma source | Backend |
 | --- | --- | --- |
-| `/` | Landing page (3:33) | Live examples from `GET /gatherings` |
-| `/sign-up` | Sign up (3:4645) | Cognito SignUp → profile `POST /profile` |
-| `/sign-in` | Mirrors Sign up layout (no sign-in frame exists in Figma — smallest decision, documented below) | Cognito `USER_PASSWORD_AUTH` |
+| `/` | OJO landing (hero collage, ticker, Why, How it works, host CTA) | Live examples from `GET /gatherings` |
+| `/sign-up` | OJO 3-step wizard (Account → Interests → Location) | Cognito SignUp → profile `POST /profile` |
+| `/sign-in` | OJO sign-in card + forgot-password flow | Cognito `USER_PASSWORD_AUTH` / password reset |
 | `/discover` | Discover (3:6) + Filtered/Empty/Loading/Location variants | `GET /gatherings?city&activityType&from` |
 | `/gatherings/[id]` | Gathering details (3:12) + Pending/Approved/Declined | `GET /gatherings/{id}`, `POST …/participations`, `GET /my-participations` |
-| `/create` | Create gathering (3:17) + Validation/Ready/Published | `POST /gatherings` |
-| `/hosting` | Hosting dashboard (3:21) + Approve/Decline/Cancel states | `GET …/participations`, approve/decline/cancel endpoints |
-| `/my-gatherings` | My gatherings (3:25) | `GET /my-participations` + hosted list (see notes) |
+| `/create` | OJO-style wizard: About → Date & place → Capacity & review | `POST /gatherings` |
+| `/hosting` | Hosting dashboard + Approve/Decline/Cancel states | `GET …/participations`, approve/decline/cancel endpoints |
+| `/my-gatherings` | Upcoming / Past tabs | `GET /my-participations` + hosted list (see notes) |
 | `/profile` | Profile (3:29) + Edit/Saved | `GET/POST/PATCH /profile` |
 
 Every state variant in Figma is implemented as a live state (loading skeletons, empty and error panels, pending/approved/declined/cancelled badges, validation errors, confirm-cancellation dialog, saved-profile confirmation). Mobile layouts follow the Responsive Exploration frames.
 
 ## Documented decisions where the API/Figma don't fully align
 
-- **Sign-in screen**: Figma has a Sign up frame only. Sign in reuses the same card/layout.
-- **Password field** added to Sign up (Figma frame shows name/email/city only); Cognito requires a password. A confirmation-code step appears only when Cognito reports the user unconfirmed.
+- **OJO items the API can't support yet** (documented in [`docs/ojo-redesign.md`](../docs/ojo-redesign.md)): photo upload in Create, Saved tab in My Gatherings, profile stats/reviews, social sign-in, and the Discover map toggle were not faked — they're omitted until backend support exists.
+- **Password field** added to Sign up; Cognito requires a password. A confirmation-code step appears only when Cognito reports the user unconfirmed.
 - **Host identity**: public gathering responses deliberately omit host identity, and there is no endpoint to fetch another user's profile or list "gatherings I host." Therefore: details/hosting cards say "Hosted by a neighbor" (never inventing a name), and hosted gatherings are tracked in this browser's localStorage (`hh.hosted.v1`, recorded when you create a gathering) plus a best-effort probe of open gatherings via the host-only participations endpoint. This keeps the existing backend unchanged.
 - **Participant names** on hosting request cards: the API returns user IDs only (privacy by design), so cards show "A neighbor" with the request date.
 - **Search text** on Discover filters fetched results client-side; the API supports city/activity/date server-side.
