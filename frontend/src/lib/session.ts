@@ -109,6 +109,25 @@ export async function signUpWithPassword(
   return { confirmed: response.UserConfirmed ?? false };
 }
 
+export async function forgotPassword(email: string): Promise<void> {
+  const { ForgotPasswordCommand } = await import("@aws-sdk/client-cognito-identity-provider");
+  await cognitoClient().send(
+    new ForgotPasswordCommand({ ClientId: config.userPoolClientId, Username: email }),
+  );
+}
+
+export async function confirmForgotPassword(email: string, code: string, newPassword: string): Promise<void> {
+  const { ConfirmForgotPasswordCommand } = await import("@aws-sdk/client-cognito-identity-provider");
+  await cognitoClient().send(
+    new ConfirmForgotPasswordCommand({
+      ClientId: config.userPoolClientId,
+      Username: email,
+      ConfirmationCode: code,
+      Password: newPassword,
+    }),
+  );
+}
+
 export async function confirmSignUp(email: string, code: string): Promise<void> {
   await cognitoClient().send(
     new ConfirmSignUpCommand({

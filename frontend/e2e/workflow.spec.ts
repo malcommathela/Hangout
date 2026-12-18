@@ -23,6 +23,9 @@ async function signUp(
   await page.getByLabel("Display name").fill(user.name);
   await page.getByLabel("Email").fill(user.email);
   await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Continue" }).first().click();
+  await page.getByRole("button", { name: "Coffee" }).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("City").fill(city);
   await page.getByRole("button", { name: "Create my profile" }).click();
   const codeInput = page.getByLabel("Confirmation code");
@@ -57,7 +60,7 @@ async function signIn(page: Page, user: { email: string }): Promise<void> {
 async function signOut(page: Page): Promise<void> {
   await page.goto("/profile");
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("link", { name: "Sign up" }).first()).toBeVisible();
+  await expect(page.getByRole("link", { name: "Join" }).first()).toBeVisible();
 }
 
 async function createGathering(
@@ -68,12 +71,14 @@ async function createGathering(
   await page.getByLabel("Gathering title").fill(overrides.title);
   await page.getByLabel("Description").fill("A small, welcoming gathering planned through Holiday Hangout.");
   await page.getByLabel("Activity type").selectOption("Coffee");
-  await page.getByLabel("Maximum capacity").fill(overrides.capacity ?? "6");
+  await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Date", { exact: true }).fill(tomorrow());
   await page.getByLabel("Time", { exact: true }).fill("10:00");
   await page.getByLabel("Public venue name").fill("Pavilion Café");
   await page.getByLabel("City", { exact: true }).fill(city);
   await page.getByLabel("Public venue address").fill("1 Park Lane, London");
+  await page.getByRole("button", { name: "Continue" }).click();
+  await page.getByLabel("Maximum capacity").fill(overrides.capacity ?? "6");
   await page.screenshot({ path: `test-results/screenshots/create-${overrides.title.slice(0, 12)}.png`, fullPage: true });
   await page.getByRole("button", { name: "Publish gathering" }).click();
   await expect(page).toHaveURL(/\/hosting/, { timeout: 30_000 });
@@ -92,10 +97,10 @@ test("complete host-to-participant workflow against the local backend", async ({
 
   await hostPage.goto("/");
   await expect(
-    hostPage.getByText(/New gatherings are being planned|places left|Gathering full/).first(),
+    hostPage.getByText(/New gatherings are being planned|spots left|places left|Gathering full/).first(),
   ).toBeVisible({ timeout: 30_000 });
   await hostPage.screenshot({ path: "test-results/screenshots/landing-desktop.png", fullPage: true });
-  await expect(hostPage.getByRole("heading", { name: /Good things/ })).toBeVisible();
+  await expect(hostPage.getByRole("heading", { name: /Find your people/ })).toBeVisible();
 
   await signUp(hostPage, host);
   await hostPage.reload();
@@ -140,7 +145,9 @@ test("complete host-to-participant workflow against the local backend", async ({
   await expect(hostPage.getByText("Request declined").first()).toBeVisible();
 
   await createGathering(hostPage, { title: cancelTitle });
-  await hostPage.getByText(cancelTitle).first().click();
+  const cancelGatheringButton = hostPage.getByRole("button", { name: new RegExp(cancelTitle) });
+  await expect(cancelGatheringButton).toBeVisible();
+  await cancelGatheringButton.click({ force: true });
   await hostPage.getByRole("button", { name: "Cancel gathering" }).click();
   await expect(hostPage.getByRole("heading", { name: "Cancel this gathering?" })).toBeVisible();
   await hostPage.getByRole("button", { name: "Cancel gathering" }).last().click();

@@ -17,6 +17,7 @@ import { formatDateLabel, imageForActivity } from "@/lib/format";
 import { loadHostedGatherings } from "@/lib/hosted";
 import { Gathering, Participation } from "@/lib/types";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/status-badge";
 import { RequireAuth } from "@/components/require-auth";
@@ -34,6 +35,7 @@ function statusLine(item: JoinedRequest): string {
 }
 
 function MyGatheringsContent() {
+  const [nowMs] = useState(() => Date.now());
   const { validToken, session } = useAuth();
   const [hosted, setHosted] = useState<Gathering[]>([]);
   const [joined, setJoined] = useState<JoinedRequest[]>([]);
@@ -103,11 +105,31 @@ function MyGatheringsContent() {
     );
   }
 
+  const upcomingHosted = hosted.filter((g) => new Date(g.startTime).getTime() >= nowMs);
+  const pastHosted = hosted.filter((g) => new Date(g.startTime).getTime() < nowMs);
+  const upcomingJoined = joined.filter(
+    (item) => !item.gathering || new Date(item.gathering.startTime).getTime() >= nowMs,
+  );
+  const pastJoined = joined.filter(
+    (item) => item.gathering && new Date(item.gathering.startTime).getTime() < nowMs,
+  );
+
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+    <Tabs defaultValue="upcoming">
+      <TabsList aria-label="Gathering time period" className="mb-6 h-11 rounded-full bg-mist p-1">
+        <TabsTrigger value="upcoming" className="rounded-full px-5 text-sm font-semibold data-active:bg-white data-active:text-terracotta data-active:shadow-sm">
+          Upcoming
+        </TabsTrigger>
+        <TabsTrigger value="past" className="rounded-full px-5 text-sm font-semibold data-active:bg-white data-active:text-terracotta data-active:shadow-sm">
+          Past
+        </TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="upcoming">
+        <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
       <section aria-label="Gatherings you host" className="rounded-[20px] border border-line bg-paper p-5">
         <h2 className="font-display text-[28px] leading-[34px] text-ink">I&apos;m hosting</h2>
-        {hosted.length === 0 ? (
+        {upcomingHosted.length === 0 ? (
           <div className="mt-4">
             <p className="text-sm text-muted-text">You aren&apos;t hosting anything yet.</p>
             <Button className="mt-4 rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/create" />}>
@@ -117,7 +139,7 @@ Host a gathering
         ) : (
           <>
             <ul className="mt-4 flex flex-col gap-3">
-              {hosted.map((gathering) => (
+              {upcomingHosted.map((gathering) => (
                 <li key={gathering.gatheringId}>
                   <Link
                     href={`/gatherings/${gathering.gatheringId}`}
@@ -144,7 +166,7 @@ Host a gathering
 
       <section aria-label="Gatherings you requested to join" className="rounded-[20px] border border-line bg-paper p-5 sm:p-6">
         <h2 className="font-display text-[28px] leading-[34px] text-ink">I&apos;ve requested to join</h2>
-        {joined.length === 0 ? (
+        {upcomingJoined.length === 0 ? (
           <div className="mt-4">
             <p className="text-sm text-muted-text">No requests yet. Find a gathering that sounds like you.</p>
             <Button className="mt-4 rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/discover" />}>
@@ -153,7 +175,7 @@ Discover gatherings
           </div>
         ) : (
           <ul className="mt-4 divide-y divide-line">
-            {joined.map(({ participation, gathering }) => {
+            {upcomingJoined.map(({ participation, gathering }) => {
               const displayStatus = gathering?.status === "CANCELLED" ? "CANCELLED" : participation.status;
               const content = (
                 <>
@@ -196,7 +218,50 @@ Discover gatherings
           </ul>
         )}
       </section>
-    </div>
+        </div>
+      </TabsContent>
+
+      <TabsContent value="past">
+        {pastJoined.length === 0 && pastHosted.length === 0 ? (
+          <div className="rounded-xl border border-line bg-white p-10 text-center">
+            <h2 className="font-display text-2xl font-bold text-ink">No past gatherings yet</h2>
+            <p className="mt-2 text-sm text-muted-text">Gatherings you attend or host will appear here once their date has passed.</p>
+            <Button render={<Link href="/discover" />} className="mt-5 rounded-full bg-forest text-white hover:bg-forest-hover">
+              Discover gatherings
+            </Button>
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {pastHosted.map((gathering) => (
+              <li key={`hosted-${gathering.gatheringId}`}>
+                <Link href={`/gatherings/${gathering.gatheringId}`} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-white p-4">
+                  <span>
+                    <span className="block text-xs font-bold tracking-[0.96px] text-terracotta uppercase">{formatDateLabel(gathering.startTime)}</span>
+                    <span className="mt-0.5 block font-display text-xl font-bold text-ink">{gathering.title}</span>
+                    <span className="text-sm text-muted-text">You hosted · {gathering.venueName}</span>
+                  </span>
+                  <StatusBadge status={gathering.status} />
+                </Link>
+              </li>
+            ))}
+            {pastJoined.map(({ participation, gathering }) => (
+              <li key={`joined-${participation.participationId}`}>
+                <Link href={`/gatherings/${participation.gatheringId}`} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-white p-4">
+                  <span>
+                    <span className="block text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
+                      {gathering ? formatDateLabel(gathering.startTime) : "Gathering"}
+                    </span>
+                    <span className="mt-0.5 block font-display text-xl font-bold text-ink">{gathering?.title ?? "A gathering"}</span>
+                    <span className="text-sm text-muted-text">{statusLine({ participation, gathering })}</span>
+                  </span>
+                  <StatusBadge status={gathering?.status === "CANCELLED" ? "CANCELLED" : participation.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </TabsContent>
+    </Tabs>
   );
 }
 
