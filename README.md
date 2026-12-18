@@ -79,6 +79,20 @@ cd frontend && npm install && npm run dev   # http://localhost:3000
 
 Playwright end-to-end verification of the full host-to-participant workflow is in `frontend/e2e/` (`cd frontend && npm run test:e2e`); screenshots are in [`docs/screenshots/`](docs/screenshots/). Backend issues #1–#5 remain open until real-AWS deployment is independently verified — the frontend does not change that.
 
+## London seed data (LocalStack only)
+
+Populate the local environment with 18 realistic London gatherings, demo hosts/participant and seeded participation requests — through the existing API, idempotently:
+
+```powershell
+$env:API_URL="http://<api-id>.execute-api.localhost.localstack.cloud:4566"
+$env:USER_POOL_ID="<UserPoolId output>"; $env:USER_POOL_CLIENT_ID="<UserPoolClientId output>"
+$env:AWS_ENDPOINT_URL="http://localhost:4566"
+npm run seed          # seed; safe to re-run
+npm run seed:clear    # cancel only the seed gatherings (user-created records preserved)
+```
+
+Details, demo accounts, reset behaviour and how to add cities: [`docs/seed-data.md`](docs/seed-data.md). Photography provenance/licences: [`docs/image-licenses.md`](docs/image-licenses.md).
+
 ## Local setup
 
 Requires Node.js 20+ and npm.
