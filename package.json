@@ -13,6 +13,8 @@
     "deploy": "cdk deploy --require-approval never",
     "destroy": "cdk destroy --force",
     "test:e2e:deployed": "tsx scripts/e2e.ts",
+    "seed": "tsx scripts/seed.ts",
+    "seed:clear": "tsx scripts/seed.ts --clear",
     "localstack:bootstrap": "lstk --endpoint-url http://localhost:4566 cdk --region us-east-1 bootstrap",
     "localstack:deploy": "lstk --endpoint-url http://localhost:4566 cdk --region us-east-1 deploy --require-approval never -c stage=dev -c localstack=true",
     "localstack:destroy": "lstk --endpoint-url http://localhost:4566 cdk --region us-east-1 destroy --force -c stage=dev -c localstack=true",
