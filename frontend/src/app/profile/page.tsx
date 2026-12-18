@@ -13,6 +13,7 @@ import {
   getProfile,
   listGatheringParticipations,
   listGatherings,
+  listMyParticipations,
   updateProfile,
 } from "@/lib/api";
 import { formatDateLabel } from "@/lib/format";
@@ -25,10 +26,12 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { RequireAuth } from "@/components/require-auth";
 
 function ProfileContent() {
+  const [nowMs] = useState(() => Date.now());
   const { validToken, session, signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [profileMissing, setProfileMissing] = useState(false);
   const [hosted, setHosted] = useState<Gathering[]>([]);
+  const [attendedCount, setAttendedCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
@@ -46,7 +49,7 @@ function ProfileContent() {
       try {
         const token = await validToken();
         if (!token) throw new Error("Your session has expired. Please sign in again.");
-        const [profileResult, hostedList] = await Promise.allSettled([
+        const [profileResult, hostedList, participationsResult] = await Promise.allSettled([
           getProfile(token),
           loadHostedGatherings(
             token,
@@ -54,7 +57,11 @@ function ProfileContent() {
             (id) => listGatheringParticipations(token, id),
             () => listGatherings({ limit: 50 }),
           ),
+          listMyParticipations(token),
         ]);
+        if (participationsResult.status === "fulfilled") {
+          setAttendedCount(participationsResult.value.participations.filter((p) => p.status === "APPROVED").length);
+        }
         if (cancelled) return;
         if (profileResult.status === "fulfilled") {
           setProfile(profileResult.value.profile);
@@ -137,6 +144,12 @@ function ProfileContent() {
           <p className="mt-1 flex items-center gap-1.5 text-sm text-ink/80">
             <HugeiconsIcon icon={Location01Icon} size={16} />
             {profile?.city ?? "Add your city"}
+            {profile && (
+              <>
+                {" · Member since "}
+                {new Intl.DateTimeFormat("en-GB", { month: "short", year: "numeric" }).format(new Date(profile.createdAt))}
+              </>
+            )}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -159,6 +172,23 @@ function ProfileContent() {
           >
             Sign out
           </Button>
+        </div>
+      </section>
+
+      <section aria-label="Your stats" className="mt-6 grid grid-cols-3 border-y border-line py-8 text-center">
+        <div>
+          <p className="font-display text-3xl font-bold text-ink">{attendedCount}</p>
+          <p className="mt-1 text-sm text-muted-text">Gatherings Attended</p>
+        </div>
+        <div className="border-x border-line">
+          <p className="font-display text-3xl font-bold text-ink">{hosted.length}</p>
+          <p className="mt-1 text-sm text-muted-text">Gatherings Hosted</p>
+        </div>
+        <div>
+          <p className="font-display text-3xl font-bold text-ink">
+            {profile ? Math.max(1, Math.floor((nowMs - new Date(profile.createdAt).getTime()) / 86_400_000) + 1) : "—"}
+          </p>
+          <p className="mt-1 text-sm text-muted-text">Days Active</p>
         </div>
       </section>
 

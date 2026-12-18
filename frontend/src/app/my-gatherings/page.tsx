@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { ArrowRight01Icon, Clock01Icon, HeartIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useAuth } from "@/lib/auth";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/lib/api";
 import { formatDateLabel, imageForActivity } from "@/lib/format";
 import { loadHostedGatherings } from "@/lib/hosted";
+import { getSavedIds } from "@/lib/saved";
 import { Gathering, Participation } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -39,6 +40,7 @@ function MyGatheringsContent() {
   const { validToken, session } = useAuth();
   const [hosted, setHosted] = useState<Gathering[]>([]);
   const [joined, setJoined] = useState<JoinedRequest[]>([]);
+  const [savedGatherings, setSavedGatherings] = useState<Gathering[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,9 +71,12 @@ function MyGatheringsContent() {
             }
           }),
         );
+        const savedResults = await Promise.allSettled(getSavedIds().map((id) => getGathering(id)));
+        const savedList = savedResults.flatMap((r) => (r.status === "fulfilled" ? [r.value.gathering] : []));
         if (!cancelled) {
           setHosted(hostedList);
           setJoined(joinedList);
+          setSavedGatherings(savedList);
         }
       } catch (err) {
         if (!cancelled) {
@@ -122,6 +127,9 @@ function MyGatheringsContent() {
         </TabsTrigger>
         <TabsTrigger value="past" className="rounded-full px-5 text-sm font-semibold data-active:bg-white data-active:text-terracotta data-active:shadow-sm">
           Past
+        </TabsTrigger>
+        <TabsTrigger value="saved" className="rounded-full px-5 text-sm font-semibold data-active:bg-white data-active:text-terracotta data-active:shadow-sm">
+          Saved
         </TabsTrigger>
       </TabsList>
 
@@ -199,6 +207,12 @@ Discover gatherings
                       {gathering ? `${gathering.venueName} · ` : ""}
                       {statusLine({ participation, gathering })}
                     </span>
+                    {gathering && new Date(gathering.startTime).getTime() >= nowMs && (
+                      <span className="mt-0.5 flex items-center gap-1 text-xs font-medium text-terracotta">
+                        <HugeiconsIcon icon={Clock01Icon} size={14} />
+                        In {Math.max(0, Math.ceil((new Date(gathering.startTime).getTime() - nowMs) / 86_400_000))} day{Math.ceil((new Date(gathering.startTime).getTime() - nowMs) / 86_400_000) === 1 ? "" : "s"}
+                      </span>
+                    )}
                   </span>
                   <StatusBadge status={displayStatus} className="shrink-0" />
                 </>
@@ -255,6 +269,46 @@ Discover gatherings
                     <span className="text-sm text-muted-text">{statusLine({ participation, gathering })}</span>
                   </span>
                   <StatusBadge status={gathering?.status === "CANCELLED" ? "CANCELLED" : participation.status} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </TabsContent>
+
+      <TabsContent value="saved">
+        {savedGatherings.length === 0 ? (
+          <div className="rounded-xl border border-line bg-white px-6 py-20 text-center">
+            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-blush text-terracotta">
+              <HugeiconsIcon icon={HeartIcon} size={28} />
+            </span>
+            <h2 className="mt-5 font-display text-2xl font-bold text-ink">No saved gatherings</h2>
+            <p className="mx-auto mt-2 max-w-[420px] text-sm text-muted-text">
+              Save gatherings you&apos;re interested in to easily find them later.
+            </p>
+            <Button render={<Link href="/discover" />} className="mt-6 rounded-full bg-forest text-white hover:bg-forest-hover">
+              Discover Gatherings
+            </Button>
+          </div>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {savedGatherings.map((gathering) => (
+              <li key={gathering.gatheringId}>
+                <Link href={`/gatherings/${gathering.gatheringId}`} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,21,16,0.12)]">
+                  <span className="flex min-w-0 items-center gap-4">
+                    <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
+                      <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="64px" className="object-cover" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block text-xs font-bold tracking-[0.96px] text-terracotta uppercase">{formatDateLabel(gathering.startTime)}</span>
+                      <span className="mt-0.5 block truncate font-display text-xl font-bold text-ink">{gathering.title}</span>
+                      <span className="block text-sm text-muted-text">{gathering.venueName} · {gathering.city}</span>
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="rounded-full bg-blush px-3.5 py-1.5 text-xs font-semibold text-terracotta">Request to join</span>
+                    <HugeiconsIcon icon={HeartIcon} size={20} className="fill-terracotta text-terracotta" />
+                  </span>
                 </Link>
               </li>
             ))}

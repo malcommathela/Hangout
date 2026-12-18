@@ -70,7 +70,7 @@ async function createGathering(
   await page.goto("/create");
   await page.getByLabel("Gathering title").fill(overrides.title);
   await page.getByLabel("Description").fill("A small, welcoming gathering planned through Holiday Hangout.");
-  await page.getByLabel("Activity type").selectOption("Coffee");
+  await page.getByRole("button", { name: "Coffee" }).click();
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Date", { exact: true }).fill(tomorrow());
   await page.getByLabel("Time", { exact: true }).fill("10:00");
@@ -179,7 +179,7 @@ test("complete host-to-participant workflow against the local backend", async ({
   });
   const mobilePage = await mobileContext.newPage();
   await mobilePage.goto("/discover");
-  await expect(mobilePage.getByRole("heading", { name: /Good company/ })).toBeVisible();
+  await expect(mobilePage.getByRole("heading", { name: "Discover", exact: true })).toBeVisible();
   await expect(mobilePage.getByRole("link", { name: /View gathering/ }).first()).toBeVisible();
   await mobilePage.screenshot({ path: "test-results/screenshots/discover-mobile.png", fullPage: true });
 

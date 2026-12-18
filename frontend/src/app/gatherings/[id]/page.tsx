@@ -7,6 +7,7 @@ import { useParams } from "next/navigation";
 import {
   ArrowLeft01Icon,
   Calendar01Icon,
+  HeartIcon,
   Location01Icon,
   ShieldUserIcon,
   UserGroupIcon,
@@ -17,15 +18,46 @@ import {
   ApiError,
   getGathering,
   listGatheringParticipations,
+  listGatherings,
   listMyParticipations,
   requestParticipation,
 } from "@/lib/api";
+import { GatheringCard } from "@/components/gathering-card";
 import { formatLongDate, formatTimeRange, imageForActivity, placesLabel } from "@/lib/format";
 import { getHostedIds } from "@/lib/hosted";
+import { isSavedId, toggleSavedId } from "@/lib/saved";
 import { Gathering, Participation } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { StatusBadge } from "@/components/status-badge";
+
+function downloadCalendarFile(gathering: Gathering): void {
+  const start = new Date(gathering.startTime);
+  const end = new Date(start.getTime() + 2 * 60 * 60 * 1000);
+  const stamp = (d: Date) => d.toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+  const escape = (v: string) => v.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
+  const ics = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//Holiday Hangout//Gatherings//EN",
+    "BEGIN:VEVENT",
+    `UID:${gathering.gatheringId}@holidayhangout.local`,
+    `DTSTAMP:${stamp(new Date())}`,
+    `DTSTART:${stamp(start)}`,
+    `DTEND:${stamp(end)}`,
+    `SUMMARY:${escape(gathering.title)}`,
+    `LOCATION:${escape(`${gathering.venueName}, ${gathering.venueAddress}`)}`,
+    `DESCRIPTION:${escape(gathering.description)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ].join("\r\n");
+  const url = URL.createObjectURL(new Blob([ics], { type: "text/calendar" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${gathering.title.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}.ics`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
 
 function GatheringDetailsContent() {
   const params = useParams<{ id: string }>();
@@ -33,6 +65,8 @@ function GatheringDetailsContent() {
   const { session, ready, validToken } = useAuth();
   const [gathering, setGathering] = useState<Gathering | null>(null);
   const [mine, setMine] = useState<Participation | null>(null);
+  const [related, setRelated] = useState<Gathering[]>([]);
+  const [saved, setSaved] = useState(false);
   const [isHost, setIsHost] = useState(false);
   const [hostRequests, setHostRequests] = useState<Participation[] | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,6 +83,16 @@ function GatheringDetailsContent() {
         const result = await getGathering(gatheringId);
         if (cancelled) return;
         setGathering(result.gathering);
+        setSaved(isSavedId(gatheringId));
+        listGatherings({ limit: 12 })
+          .then((list) => {
+            if (cancelled) return;
+            const others = list.gatherings.filter((g) => g.gatheringId !== gatheringId);
+            const sameCategory = others.filter((g) => g.activityType === result.gathering.activityType);
+            const rest = others.filter((g) => g.activityType !== result.gathering.activityType);
+            setRelated([...sameCategory, ...rest].slice(0, 3));
+          })
+          .catch(() => undefined);
         if (session) {
           const token = await validToken();
           if (token && !cancelled) {
@@ -156,23 +200,27 @@ Back to discover
 
         <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
           <div>
-            <span className="inline-flex rounded-full bg-blush px-3 py-1 text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
-              {gathering.activityType}
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex rounded-full bg-butter px-3 py-1 text-xs font-bold tracking-[0.96px] text-ink uppercase">
+                {gathering.activityType}
+              </span>
+              <StatusBadge status={gathering.status} />
+            </div>
             <h1 className="mt-4 font-display text-4xl leading-[48px] tracking-[-1px] text-ink sm:text-[56px] sm:leading-[60px]">
               {gathering.title}
             </h1>
             <p className="mt-4 max-w-[640px] text-base leading-6 text-muted-text">{gathering.description}</p>
 
-            <p className="mt-6 flex items-center gap-3">
-              <span className="flex size-10 items-center justify-center rounded-full bg-sage text-forest">
-                <HugeiconsIcon icon={UserGroupIcon} size={18} />
+            <h2 className="mt-10 font-display text-2xl font-bold text-ink">About your host</h2>
+            <div className="mt-3 flex max-w-md items-center gap-3 rounded-xl bg-mist p-6">
+              <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-sage text-forest">
+                <HugeiconsIcon icon={UserGroupIcon} size={22} />
               </span>
               <span className="text-[15px] text-ink">
                 <span className="font-semibold">Hosted by a neighbor</span>
-                <span className="block text-sm text-muted-text">A local host · details are shared after your place is confirmed</span>
+                <span className="block text-sm text-muted-text">A local host in {gathering.city} · details are shared after your place is confirmed</span>
               </span>
-            </p>
+            </div>
 
             <h2 className="mt-10 font-display text-[28px] leading-[34px] text-ink">A little about the evening</h2>
             <p className="mt-3 max-w-[640px] leading-6 text-muted-text">{gathering.description}</p>
@@ -249,6 +297,16 @@ Manage requests
                   <Button disabled className="mt-4 h-11 w-full rounded-full bg-mist text-sm font-semibold text-muted-text">
                     {mine.status === "PENDING" ? "Request sent" : mine.status === "APPROVED" ? "Place confirmed" : "Request declined"}
                   </Button>
+                  {mine.status === "APPROVED" && (
+                    <Button
+                      type="button"
+                      onClick={() => downloadCalendarFile(gathering)}
+                      className="mt-3 h-11 w-full rounded-full bg-sage text-sm font-semibold text-ink hover:bg-sage/80"
+                    >
+                      <HugeiconsIcon icon={Calendar01Icon} size={18} />
+                      Add to Calendar
+                    </Button>
+                  )}
                 </>
               ) : session ? (
                 <>
@@ -275,9 +333,33 @@ Sign in to request a place
                   {actionError}
                 </p>
               )}
+              <Button
+                type="button"
+                variant="outline"
+                aria-pressed={saved}
+                onClick={() => {
+                  toggleSavedId(gathering.gatheringId);
+                  setSaved(isSavedId(gathering.gatheringId));
+                }}
+                className="mt-3 h-11 w-full rounded-full border-line bg-white text-sm font-semibold text-terracotta"
+              >
+                <HugeiconsIcon icon={HeartIcon} size={18} className={saved ? "fill-terracotta" : undefined} />
+                {saved ? "Saved" : "Save for later"}
+              </Button>
             </div>
           </aside>
         </div>
+
+        {related.length > 0 && (
+          <section aria-label="Related gatherings" className="mt-16 border-t border-line pt-12">
+            <h2 className="font-display text-3xl font-bold text-ink">More gatherings you might like</h2>
+            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {related.map((item) => (
+                <GatheringCard key={item.gatheringId} gathering={item} />
+              ))}
+            </div>
+          </section>
+        )}
       </div>
     </div>
   );

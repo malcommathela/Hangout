@@ -3,7 +3,19 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft01Icon, ArrowRight01Icon, ShieldUserIcon } from "@hugeicons/core-free-icons";
+import {
+  ArrowLeft01Icon,
+  ArrowRight01Icon,
+  BookOpen01Icon,
+  Coffee01Icon,
+  Gamepad01Icon,
+  Leaf01Icon,
+  MinusSignIcon,
+  PlusSignIcon,
+  Restaurant01Icon,
+  ShieldUserIcon,
+  SparklesIcon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useAuth } from "@/lib/auth";
 import { ApiError, createGathering } from "@/lib/api";
@@ -15,7 +27,14 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RequireAuth } from "@/components/require-auth";
 
-const activityOptions = ["Food & drink", "Coffee", "Outdoors", "Arts & culture", "Games", "Learning", "Other"];
+const activityTiles = [
+  { label: "Food & drink", icon: Restaurant01Icon },
+  { label: "Coffee", icon: Coffee01Icon },
+  { label: "Outdoors", icon: Leaf01Icon },
+  { label: "Arts & culture", icon: SparklesIcon },
+  { label: "Games", icon: Gamepad01Icon },
+  { label: "Learning", icon: BookOpen01Icon },
+];
 const stepLabels = ["About", "Date & place", "Capacity & review"];
 
 function FieldError({ message }: { message?: string }) {
@@ -33,7 +52,7 @@ function CreateGatheringForm() {
   const [step, setStep] = useState(1);
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [activityType, setActivityType] = useState(activityOptions[0]);
+  const [activityType, setActivityType] = useState(activityTiles[0].label);
   const [capacity, setCapacity] = useState("6");
   const [date, setDate] = useState("");
   const [time, setTime] = useState("");
@@ -174,17 +193,29 @@ function CreateGatheringForm() {
                     <FieldError message={fieldErrors.description} />
                   </div>
                   <div className="flex flex-col gap-2">
-                    <Label htmlFor="activityType">Activity type</Label>
-                    <select
-                      id="activityType"
-                      value={activityType}
-                      onChange={(e) => setActivityType(e.target.value)}
-                      className="h-11 rounded-lg border border-line bg-white px-3.5 text-[15px] outline-none focus-visible:ring-2 focus-visible:ring-terracotta/40"
-                    >
-                      {activityOptions.map((option) => (
-                        <option key={option} value={option}>{option}</option>
-                      ))}
-                    </select>
+                    <span className="text-sm font-medium text-ink">Activity type</span>
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3" role="group" aria-label="Activity type">
+                      {activityTiles.map((tile) => {
+                        const selected = activityType === tile.label;
+                        return (
+                          <button
+                            key={tile.label}
+                            type="button"
+                            aria-pressed={selected}
+                            onClick={() => setActivityType(tile.label)}
+                            className={cn(
+                              "flex flex-col items-center gap-2 rounded-xl border px-3 py-4 text-sm font-semibold transition",
+                              selected
+                                ? "border-2 border-terracotta bg-blush/60 text-terracotta"
+                                : "border-line bg-white text-muted-text hover:border-terracotta/50",
+                            )}
+                          >
+                            <HugeiconsIcon icon={tile.icon} size={24} />
+                            {tile.label}
+                          </button>
+                        );
+                      })}
+                    </div>
                     <FieldError message={fieldErrors.activityType} />
                   </div>
                 </div>
@@ -233,9 +264,28 @@ function CreateGatheringForm() {
               <div>
                 <h2 className="font-display text-[28px] leading-[34px] font-bold text-ink">How many people?</h2>
                 <p className="mt-1 text-sm text-muted-text">A group of six is a good place to start.</p>
-                <div className="mt-6 flex max-w-[240px] flex-col gap-2">
+                <div className="mt-6 flex max-w-[280px] flex-col gap-2">
                   <Label htmlFor="capacity">Maximum capacity</Label>
-                  <Input id="capacity" type="number" min={1} max={1000} value={capacity} onChange={(e) => setCapacity(e.target.value)} className={inputClass} />
+                  <div className="flex items-stretch overflow-hidden rounded-lg border border-line bg-white focus-within:border-terracotta">
+                    <button
+                      type="button"
+                      aria-label="Decrease capacity"
+                      onClick={() => setCapacity((value) => String(Math.max(1, (Number(value) || 1) - 1)))}
+                      className="flex w-11 items-center justify-center text-terracotta transition hover:bg-mist disabled:opacity-40"
+                      disabled={(Number(capacity) || 1) <= 1}
+                    >
+                      <HugeiconsIcon icon={MinusSignIcon} size={18} />
+                    </button>
+                    <Input id="capacity" type="number" min={1} max={1000} value={capacity} onChange={(e) => setCapacity(e.target.value)} className="h-11 flex-1 rounded-none border-0 text-center focus-visible:ring-0" />
+                    <button
+                      type="button"
+                      aria-label="Increase capacity"
+                      onClick={() => setCapacity((value) => String(Math.min(1000, (Number(value) || 0) + 1)))}
+                      className="flex w-11 items-center justify-center text-terracotta transition hover:bg-mist"
+                    >
+                      <HugeiconsIcon icon={PlusSignIcon} size={18} />
+                    </button>
+                  </div>
                   <FieldError message={fieldErrors.capacity} />
                 </div>
                 <div className="mt-8 rounded-xl bg-mist p-5">
