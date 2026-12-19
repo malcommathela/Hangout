@@ -5,7 +5,6 @@ import { cn } from "@/lib/utils";
 
 export function GatheringImage({
   gathering,
-  iconSize = 48,
   sizes,
   priority = false,
   className,
@@ -19,14 +18,14 @@ export function GatheringImage({
   const image = gatheringImage(gathering);
   if (!image) {
     return (
-      <span
-        aria-hidden="true"
-        className={cn(
-          "absolute inset-0 flex items-center justify-center bg-mist",
-          className,
-        )}
-      >
-        <Image src="/images/brand.svg" alt="" width={iconSize} height={iconSize} />
+      <span aria-hidden="true" className={cn("absolute inset-0 block overflow-hidden", className)}>
+        <Image
+          src="/images/approved/approved-dinner-vauxhall.jpg"
+          alt=""
+          fill
+          sizes={sizes}
+          className="object-cover"
+        />
       </span>
     );
   }

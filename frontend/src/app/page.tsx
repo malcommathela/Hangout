@@ -105,19 +105,19 @@ export default function LandingPage() {
         </div>
 
         <div className="relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[480px] lg:h-[600px]" aria-hidden="true">
-          <div className="absolute top-[10%] left-0 z-10 w-[55%] rotate-[-3deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-xl">
-              <Image src="/images/approved/approved-sketch-regents-park.jpg" alt="" fill sizes="300px" className="object-cover" />
+          <div className="absolute top-[10%] left-0 z-10 w-[55%] rotate-[-3deg] overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <div className="relative aspect-[4/5] w-full">
+              <Image src="/images/approved/approved-sketch-regents-park.jpg" alt="" fill priority sizes="300px" className="object-cover" />
             </div>
           </div>
-          <div className="absolute top-0 right-[5%] z-20 w-[50%] rotate-[2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl">
-              <Image src="/images/approved/approved-dinner-vauxhall.jpg" alt="" fill sizes="280px" className="object-cover" />
+          <div className="absolute top-0 right-[5%] z-20 w-[50%] rotate-[2deg] overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <div className="relative aspect-square w-full">
+              <Image src="/images/approved/approved-dinner-vauxhall.jpg" alt="" fill priority sizes="280px" className="object-cover" />
             </div>
           </div>
-          <div className="absolute right-[15%] bottom-[5%] z-30 w-[60%] rotate-[-2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl">
-              <Image src="/images/approved/approved-walk-hyde-park.jpg" alt="" fill sizes="340px" className="object-cover" />
+          <div className="absolute right-[15%] bottom-[5%] z-30 w-[60%] rotate-[-2deg] overflow-hidden rounded-2xl shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
+            <div className="relative aspect-[4/3] w-full">
+              <Image src="/images/approved/walk-hyde-park.jpg" alt="" fill priority sizes="340px" className="object-cover" />
             </div>
           </div>
         </div>
@@ -241,8 +241,8 @@ export default function LandingPage() {
       <section className="bg-white">
         <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:px-10 lg:py-32">
           <div className="relative mx-auto w-full max-w-[460px] rotate-[-1deg] rounded-[2rem] border-8 border-mist bg-white shadow-[0_16px_40px_rgba(28,21,16,0.14)]">
-            <div className="flex aspect-[4/5] w-full items-center justify-center rounded-[1.6rem] bg-sage" aria-hidden="true">
-              <Image src="/images/brand.svg" alt="" width={112} height={112} />
+            <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.6rem]" aria-hidden="true">
+              <Image src="/images/approved/approved-lunch-spitalfields.jpg" alt="" fill sizes="460px" className="object-cover" />
             </div>
           </div>
           <div>
