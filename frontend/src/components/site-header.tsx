@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -23,8 +23,15 @@ const links = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { session, signOut } = useAuth();
+  const { session, ready, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+
+  const signedIn = mounted && ready && session;
   const activeSection = pathname.startsWith("/hosting") || pathname.startsWith("/create")
     ? "hosting"
     : pathname.startsWith("/my-gatherings")
@@ -52,7 +59,7 @@ export function SiteHeader() {
           Holiday Hangout
         </Link>
 
-        {session ? (
+        {signedIn ? (
           <>
             <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
               {links.map((link) => (
