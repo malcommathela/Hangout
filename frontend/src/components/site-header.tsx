@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -23,7 +24,8 @@ const links = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { session, ready, signOut } = useAuth();
+  const { session, signOut } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
   const activeSection = pathname.startsWith("/hosting") || pathname.startsWith("/create")
     ? "hosting"
     : pathname.startsWith("/my-gatherings")
@@ -32,45 +34,54 @@ export function SiteHeader() {
         ? "discover"
         : "";
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper">
-      <div className="mx-auto flex h-[76px] w-full max-w-[1440px] items-center justify-between gap-4 px-5 lg:px-16">
-        <Link href="/" className="flex shrink-0 items-center gap-2.5" aria-label="Holiday Hangout home">
-          <Image src="/images/brand.svg" alt="" width={25} height={25} />
-          <span className="font-display text-[22px] leading-[25px] text-forest">Holiday Hangout</span>
+    <header
+      className={cn(
+        "sticky top-0 z-40 transition-colors duration-200",
+        scrolled ? "border-b border-line bg-white shadow-[0_2px_12px_rgba(28,21,16,0.08)]" : "bg-canvas",
+      )}
+    >
+      <div className="mx-auto flex h-16 w-full max-w-[1280px] items-center justify-between gap-4 px-5 lg:px-10">
+        <Link href="/" className="shrink-0 font-display text-[22px] font-black tracking-tight text-ink" aria-label="Holiday Hangout home">
+          Holiday Hangout
         </Link>
 
         {session ? (
           <>
-            <nav aria-label="Primary" className="hidden items-center gap-2 md:flex">
+            <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
               {links.map((link) => (
                 <Link
                   key={link.section}
                   href={link.href}
                   aria-current={activeSection === link.section ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-4 py-2.5 text-sm font-semibold",
+                    "rounded-full px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors lg:px-4",
                     activeSection === link.section
-                      ? "bg-sage text-forest"
-                      : "text-muted-text hover:text-forest",
+                      ? "bg-blush text-terracotta"
+                      : "text-ink hover:text-terracotta",
                   )}
                 >
                   {link.label}
                 </Link>
               ))}
             </nav>
-            <div className="flex items-center gap-3.5">
-              <Button className="hidden rounded-full bg-forest text-paper hover:bg-forest-hover sm:inline-flex" render={<Link href="/create" />}>
-
-                  <HugeiconsIcon icon={PlusSignIcon} size={16} />
-                  Host a gathering
-                
-</Button>
+            <div className="flex items-center gap-3">
+              <Button render={<Link href="/create" />} className="hidden rounded-full bg-forest px-6 py-3 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-forest-hover lg:inline-flex">
+                <HugeiconsIcon icon={PlusSignIcon} size={16} />
+                Host a gathering
+              </Button>
               <Link href="/profile" aria-label="Your profile" className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-forest">
                 <Image src="/images/alex.png" alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
               </Link>
               <DropdownMenu>
-                <DropdownMenuTrigger className="rounded-full p-2 text-forest md:hidden" aria-label="Open menu">
+                <DropdownMenuTrigger className="rounded-full p-2 text-ink md:hidden" aria-label="Open menu">
                   <HugeiconsIcon icon={Menu01Icon} size={22} />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
@@ -88,26 +99,19 @@ export function SiteHeader() {
           </>
         ) : (
           <>
-            <nav aria-label="Primary" className="hidden md:block">
-              <Link
-                href="/discover"
-                className={cn(
-                  "rounded-full px-4 py-2.5 text-sm font-semibold",
-                  activeSection === "discover" ? "bg-sage text-forest" : "text-muted-text hover:text-forest",
-                )}
-              >
-                Discover
-              </Link>
+            <nav aria-label="Primary" className="hidden items-center gap-7 text-[15px] font-medium text-ink md:flex">
+              <Link href="/discover" aria-current={activeSection === "discover" ? "page" : undefined} className={activeSection === "discover" ? "text-terracotta" : "hover:text-terracotta"}>Discover</Link>
+              <Link href="/#how-it-works" className="hover:text-terracotta">How it works</Link>
+              <Link href="/hosting" className="hover:text-terracotta">Host</Link>
+              <Link href="/sign-in" className="hover:text-terracotta">Sign in</Link>
             </nav>
             <div className="flex items-center gap-2">
-              {ready && (
-                <Link href="/sign-in" className="hidden px-3 py-2 text-sm font-semibold text-forest sm:block">
-                  Sign in
-                </Link>
-              )}
-              <Button className="rounded-full bg-forest text-paper hover:bg-forest-hover" render={<Link href="/sign-up" />}>
-Sign up
-</Button>
+              <Link href="/sign-in" className="px-3 py-2 text-[15px] font-medium text-ink sm:hidden">
+                Sign in
+              </Link>
+              <Button render={<Link href="/sign-up" />} className="rounded-full bg-forest px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-forest-hover">
+                Join
+              </Button>
             </div>
           </>
         )}

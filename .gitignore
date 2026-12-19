@@ -8,5 +8,6 @@ cdk.out/
 .DS_Store
 *.log
 coverage/
+.seed-state.json
 .lstk/
 .localstack/

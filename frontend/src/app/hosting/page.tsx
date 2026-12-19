@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { PlusSignIcon, Tick01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -14,7 +15,7 @@ import {
   listGatheringParticipations,
   listGatherings,
 } from "@/lib/api";
-import { formatDateLabel } from "@/lib/format";
+import { formatDateLabel, imageForActivity } from "@/lib/format";
 import { loadHostedGatherings } from "@/lib/hosted";
 import { Gathering, Participation } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -28,6 +29,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/components/status-badge";
 import { RequireAuth } from "@/components/require-auth";
 
@@ -35,6 +37,8 @@ function HostingDashboard() {
   const { validToken } = useAuth();
   const [gatherings, setGatherings] = useState<Gathering[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [tab, setTab] = useState<"active" | "past">("active");
+  const [nowMs] = useState(() => Date.now());
   const [requestsByGathering, setRequestsByGathering] = useState<Record<string, Participation[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -88,7 +92,11 @@ function HostingDashboard() {
     };
   }, [validToken]);
 
-  const selected = gatherings.find((g) => g.gatheringId === selectedId) ?? gatherings[0] ?? null;
+  const visibleGatherings = gatherings.filter((g) =>
+    tab === "active" ? new Date(g.startTime).getTime() >= nowMs : new Date(g.startTime).getTime() < nowMs,
+  );
+  const selected =
+    visibleGatherings.find((g) => g.gatheringId === selectedId) ?? visibleGatherings[0] ?? null;
   const selectedRequests = selected ? (requestsByGathering[selected.gatheringId] ?? []) : [];
 
   async function actOnParticipation(participation: Participation, action: "approve" | "decline") {
@@ -189,11 +197,28 @@ Host a gathering
 </Button>
           </div>
         ) : (
-          <div className="mt-8 grid items-start gap-6 lg:grid-cols-[360px_1fr]">
-            <section aria-label="Your gatherings" className="rounded-[20px] border border-line bg-paper p-5">
-              <h2 className="font-display text-[28px] leading-[34px] text-ink">Your gatherings</h2>
+          <Tabs value={tab} onValueChange={(value) => setTab(value as "active" | "past")} className="mt-8">
+            <TabsList variant="line" aria-label="Gathering period" className="mb-6 gap-6 border-b border-line">
+              <TabsTrigger value="active" className="rounded-none px-1 pb-2.5 text-[15px] font-semibold text-muted-text data-active:text-terracotta data-active:shadow-[inset_0_-2px_0_#c4522a]">
+                Active
+              </TabsTrigger>
+              <TabsTrigger value="past" className="rounded-none px-1 pb-2.5 text-[15px] font-semibold text-muted-text data-active:text-terracotta data-active:shadow-[inset_0_-2px_0_#c4522a]">
+                Past
+              </TabsTrigger>
+            </TabsList>
+          {visibleGatherings.length === 0 ? (
+            <div className="rounded-xl border border-line bg-white p-10 text-center">
+              <h2 className="font-display text-2xl font-bold text-ink">No {tab} gatherings</h2>
+              <p className="mt-2 text-sm text-muted-text">
+                {tab === "active" ? "You aren't hosting any upcoming gatherings. Create one to bring people together." : "Gatherings you hosted will appear here once their date has passed."}
+              </p>
+            </div>
+          ) : (
+          <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr]">
+            <section aria-label="Your gatherings" className="rounded-xl border border-line bg-white p-5 shadow-[0_2px_12px_rgba(28,21,16,0.06)]">
+              <h2 className="font-display text-[28px] leading-[34px] font-bold text-ink">Your gatherings</h2>
               <ul className="mt-4 flex flex-col gap-3">
-                {gatherings.map((gathering) => {
+                {visibleGatherings.map((gathering) => {
                   const requests = requestsByGathering[gathering.gatheringId] ?? [];
                   const pending = requests.filter((p) => p.status === "PENDING").length;
                   const isSelected = selected?.gatheringId === gathering.gatheringId;
@@ -204,20 +229,31 @@ Host a gathering
                         onClick={() => setSelectedId(gathering.gatheringId)}
                         aria-pressed={isSelected}
                         className={cn(
-                          "w-full rounded-[16px] border p-4 text-left transition",
+                          "flex w-full items-center gap-3.5 rounded-xl border p-3 text-left transition",
                           isSelected
-                            ? "border-sage bg-sage"
-                            : "border-line bg-paper hover:border-forest/40",
+                            ? "border-sage bg-sage/60"
+                            : "border-line bg-white hover:border-terracotta/40",
                         )}
                       >
-                        <span className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
-                          {formatDateLabel(gathering.startTime)}
+                        <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
+                          <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="64px" className="object-cover" />
                         </span>
-                        <span className="mt-1 block font-display text-2xl leading-[28px] text-ink">{gathering.title}</span>
-                        <span className="mt-1 block text-sm text-muted-text">
-                          {gathering.confirmedCount} of {gathering.capacity} confirmed
-                          {gathering.status === "CANCELLED" ? " · Cancelled" : pending > 0 ? ` · ${pending} pending` : " · Open"}
+                        <span className="min-w-0">
+                          <span className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
+                            {formatDateLabel(gathering.startTime)}
+                          </span>
+                          <span className="mt-0.5 block truncate font-display text-xl leading-[24px] font-bold text-ink">{gathering.title}</span>
+                          <span className="mt-0.5 block text-sm text-muted-text">
+                            {gathering.confirmedCount} of {gathering.capacity} confirmed
+                            {gathering.status === "CANCELLED" ? " · Cancelled" : pending > 0 ? ` · ${pending} pending` : " · Open"}
+                          </span>
                         </span>
+                        {pending > 0 && (
+                          <span className="ml-auto flex shrink-0 items-center gap-1.5 rounded-full bg-blush px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-terracotta">
+                            <span className="size-1.5 animate-pulse rounded-full bg-terracotta" aria-hidden="true" />
+                            {pending} Pending
+                          </span>
+                        )}
                       </button>
                     </li>
                   );
@@ -261,9 +297,9 @@ Host a gathering
                             <div className="mt-4 flex gap-2">
                               <Button
                                 type="button"
-                                disabled={busyParticipation === participation.participationId}
+                                disabled={busyParticipation === participation.participationId || selected.confirmedCount >= selected.capacity}
                                 onClick={() => actOnParticipation(participation, "approve")}
-                                className="h-10 flex-1 rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover"
+                                className="h-10 flex-1 rounded-full bg-[#6b8f71] text-sm font-semibold text-white hover:bg-[#5d7d63] disabled:bg-mist disabled:text-muted-text"
                               >
                                 {busyParticipation === participation.participationId ? "Working…" : "Approve"}
                               </Button>
@@ -311,8 +347,9 @@ Host a gathering
               </section>
             )}
           </div>
+          )}
+          </Tabs>
         )}
-
         <Dialog open={confirmCancelOpen} onOpenChange={setConfirmCancelOpen}>
           <DialogContent>
             <DialogHeader>
