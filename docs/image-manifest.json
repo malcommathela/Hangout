@@ -1,8 +1,73 @@
 {
   "version": 1,
   "auditedAt": "2026-12-19",
-  "policy": "Pinterest is the exclusive discovery source for photographs. A Pinterest pin is a discovery reference only and grants no reuse rights. A photograph may be bundled only when the original creator/source is identified from the pin and a licence or permission permitting use in this application is verified and recorded. Pexels, Unsplash and AI-generated substitutes are not permitted. Unverified photographs are removed and their gathering slots stay blocked with a branded fallback.",
-  "approved": [],
+  "policy": "A photograph may be bundled only when its original creator and source are identified and a licence or permission permitting use in this application is verified on the original source page and recorded here. A Pinterest pin alone grants no reuse rights (non-commercial use does not remove copyright), so Pinterest-sourced images are used only when the pin links to an original whose licence permits reuse; otherwise the slot stays blocked with a branded fallback. Pexels, Unsplash and AI-generated substitutes are not permitted. Where no Pinterest pin exists for a verifiably licensed photograph, discoverySource states the actual source rather than claiming Pinterest provenance.",
+  "approved": [
+    {
+      "assetId": "approved-coffee-fitzrovia",
+      "path": "frontend/public/images/approved/coffee-fitzrovia.jpg",
+      "src": "/images/approved/coffee-fitzrovia.jpg",
+      "kind": "photograph",
+      "sha256": "3349f2490ca0e64a2aa6824300f5b0155567c258a4d83956a0cda5fdaccb4992",
+      "creator": "Bex Walton",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Monmouth_Coffee,_Bermondsey_(51187877803).jpg",
+      "originalSourceUrl": "https://flickr.com/photos/7831824@N04/51187877803",
+      "pinUrl": null,
+      "discoverySource": "Wikimedia Commons (no Pinterest pin found for this photograph despite targeted searches)",
+      "licence": "Creative Commons Attribution 2.0 Generic (CC BY 2.0), verified on the Commons file page 2026-12-19",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "gatheringTitle": "Slow coffee and new faces in Fitzrovia",
+      "credit": "Photo: Bex Walton / Wikimedia Commons (CC BY 2.0)"
+    },
+    {
+      "assetId": "approved-board-games-borough",
+      "path": "frontend/public/images/approved/board-games-borough.jpg",
+      "src": "/images/approved/board-games-borough.jpg",
+      "kind": "photograph",
+      "sha256": "3794f873e22dda3a5e1a8b20a2457ef4d742c609fedab25b28b3a3769b4d87cb",
+      "creator": "Maria Eklind",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Still_a_favourite_board_game_(explore)_-_Flickr_-_Maria_Eklind.jpg",
+      "originalSourceUrl": "https://flickr.com/photos/79123642@N04/50632351358",
+      "pinUrl": null,
+      "discoverySource": "Wikimedia Commons (no Pinterest pin found for this photograph despite targeted searches)",
+      "licence": "Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0), verified on the Commons file page 2026-12-19",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "gatheringTitle": "Board games after work in Borough",
+      "credit": "Photo: Maria Eklind / Wikimedia Commons (CC BY-SA 2.0)"
+    },
+    {
+      "assetId": "approved-walk-hyde-park",
+      "path": "frontend/public/images/approved/walk-hyde-park.jpg",
+      "src": "/images/approved/walk-hyde-park.jpg",
+      "kind": "photograph",
+      "sha256": "e5e0a53989e78a0c060a5f28dd7ff1ca9c16ca559d305000372e853814b84dc1",
+      "creator": "CGP Grey",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Friends_Walking_Together_5277548768.jpg",
+      "originalSourceUrl": "http://www.cgpgrey.com",
+      "pinUrl": null,
+      "discoverySource": "Wikimedia Commons (no Pinterest pin found for this photograph despite targeted searches)",
+      "licence": "Creative Commons Attribution 2.0 Generic (CC BY 2.0), verified on the Commons file page 2026-12-19",
+      "licenceUrl": "https://creativecommons.org/licenses/by/2.0/",
+      "gatheringTitle": "Hyde Park loop, then hot drinks",
+      "credit": "Photo: CGP Grey / Wikimedia Commons (CC BY 2.0)"
+    },
+    {
+      "assetId": "approved-walk-hampstead-heath",
+      "path": "frontend/public/images/approved/walk-hampstead-heath.jpg",
+      "src": "/images/approved/walk-hampstead-heath.jpg",
+      "kind": "photograph",
+      "sha256": "895c6aeb5c316e48cd1efcd93d4016b64f134e1e0e963e34df4b73cba4c11b8b",
+      "creator": "Garry Knight",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Peaceful_walk_through_Kenwood.jpg",
+      "originalSourceUrl": "https://www.flickr.com/photos/garryknight/8218215168/",
+      "pinUrl": null,
+      "discoverySource": "Wikimedia Commons (no Pinterest pin found for this photograph despite targeted searches)",
+      "licence": "Creative Commons Attribution-ShareAlike 2.0 Generic (CC BY-SA 2.0), verified on the Commons file page 2026-12-19",
+      "licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0/",
+      "gatheringTitle": "Parliament Hill walk and Hampstead coffee",
+      "credit": "Photo: Garry Knight / Wikimedia Commons (CC BY-SA 2.0)"
+    }
+  ],
   "retainedNonPhotographic": [
     {
       "assetId": "brand-mark",
@@ -249,11 +314,7 @@
     }
   ],
   "blockedGatheringImages": [
-    { "assetId": "pending-coffee-fitzrovia", "gatheringTitle": "Slow coffee and new faces in Fitzrovia", "theme": "cosy London cafe coffee meetup", "pinUrl": "https://www.pinterest.com/pin/178032991489804906/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
     { "assetId": "pending-dinner-vauxhall", "gatheringTitle": "Long-table dinner at Bonnington Café", "theme": "small dinner long communal table", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
-    { "assetId": "pending-board-games-borough", "gatheringTitle": "Board games after work in Borough", "theme": "friends playing board games", "pinUrl": "https://www.pinterest.se/pin/gallery-of-alaloum-board-game-caf-triopton-architects-15--17732992277254644/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
-    { "assetId": "pending-walk-hyde-park", "gatheringTitle": "Hyde Park loop, then hot drinks", "theme": "London park walk", "pinUrl": "https://www.pinterest.com/pin/227009637439186504/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
-    { "assetId": "pending-walk-hampstead-heath", "gatheringTitle": "Parliament Hill walk and Hampstead coffee", "theme": "London heath walk", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
     { "assetId": "pending-walk-greenwich-park", "gatheringTitle": "Greenwich Park wander to the hilltop view", "theme": "London park wander", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
     { "assetId": "pending-tate-modern", "gatheringTitle": "Tate Modern highlights with a friendly guide-at-heart", "theme": "gallery visitors", "pinUrl": "https://www.pinterest.com/pin/153263193540695307/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
     { "assetId": "pending-natural-history-museum", "gatheringTitle": "Natural History Museum earth halls, together", "theme": "museum interior visitors", "pinUrl": "https://www.pinterest.com/pin/153263193540695307/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },

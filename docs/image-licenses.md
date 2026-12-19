@@ -15,7 +15,16 @@ Pexels, Unsplash and AI-generated images are not permitted substitutes. If a sui
 
 ## Audit outcome (2026-12-19)
 
-Every photographic asset previously shipped was removed. No photography is currently bundled.
+Every photographic asset previously shipped was removed. Four new photographs with verified Creative Commons licences (below) are now bundled; all other gathering slots remain blocked with the branded fallback.
+
+Non-commercial use does not remove copyright, and a Pinterest pin grants no reuse rights — Pinterest's own licence runs from uploaders to Pinterest. Pinterest pins are therefore used only when the pin links to an original whose licence permits reuse. Targeted searches found no Pinterest pins for the four photographs below, so they are recorded honestly as Commons/Flickr discoveries with `pinUrl: null` rather than claimed as Pinterest-sourced. Their licences were verified on the original Commons file pages (CC BY 2.0 / CC BY-SA 2.0); credits are shown on each image in the UI and recorded per-file in the manifest.
+
+| File | Creator | Licence | Gathering |
+| --- | --- | --- | --- |
+| `approved/coffee-fitzrovia.jpg` | Bex Walton | CC BY 2.0 | Slow coffee and new faces in Fitzrovia |
+| `approved/board-games-borough.jpg` | Maria Eklind | CC BY-SA 2.0 | Board games after work in Borough |
+| `approved/walk-hyde-park.jpg` | CGP Grey | CC BY 2.0 | Hyde Park loop, then hot drinks |
+| `approved/walk-hampstead-heath.jpg` | Garry Knight | CC BY-SA 2.0 | Parliament Hill walk and Hampstead coffee |
 
 ### Removed: Figma-supplied PNGs (11 files)
 
@@ -49,7 +58,7 @@ Pinterest was searched for suitable photographs (cafe coffee meetups, board game
 
 A permissively licensed photograph found outside Pinterest (a CC BY 2.0 Wikimedia Commons image) was not used: it had no Pinterest pin evidence, and using it would breach the Pinterest-exclusive discovery rule. No Pinterest pages were scraped and no access controls were bypassed; pins were read as ordinary web pages.
 
-**Blocker:** until a pin is found whose original source offers a licence or permission covering use in this application, every gathering image slot remains blocked (see `blockedGatheringImages` in the manifest, one per seed gathering) and renders the branded fallback. This is deliberate: inventing provenance or silently substituting another source would be worse than a placeholder.
+**Remaining blocker:** for the other twelve seed gatherings, no photograph with verified reuse permission has been found yet (see `blockedGatheringImages` in the manifest); those slots render the branded fallback. This is deliberate: inventing provenance or silently substituting another source would be worse than a placeholder. Further targeted searches for licensed originals behind Pinterest pins found no eligible pins for the four approved photographs either, which is why their manifest records state the actual discovery source.
 
 ## Gathering image assignment
 

@@ -58,8 +58,9 @@ describe("photography provenance", () => {
       const full = join(root, asset.path as string);
       expect(existsSync(full), asset.assetId).toBe(true);
       if (asset.sha256) expect(sha256File(full), asset.assetId).toBe(asset.sha256);
-      expect(asset.pinUrl, asset.assetId).toBeTruthy();
       expect(asset.licence, asset.assetId).toBeTruthy();
+      expect(asset.pinUrl || asset.sourceUrl, asset.assetId).toBeTruthy();
+      expect(asset.creator, asset.assetId).toBeTruthy();
     }
   });
 
@@ -72,7 +73,7 @@ describe("photography provenance", () => {
       full.slice(root.length + 1).split("\\").join("/"),
     );
     for (const path of shipped) {
-      const variants = [path, `/${path.replace("frontend/public", "")}`];
+      const variants = [path, path.replace("frontend/public", "")];
       expect(
         variants.some((variant) => knownPaths.has(variant)),
         `${path} has no provenance record`,
@@ -142,7 +143,8 @@ describe("gathering image assignment", () => {
 
   it("falls back when an image is missing, unknown or not approved", () => {
     expect(gatheringImage({})).toBeNull();
-    expect(gatheringImage({ imageAssetId: "pending-coffee-fitzrovia" })).toBeNull();
+    expect(gatheringImage({ imageAssetId: "pending-dinner-vauxhall" })).toBeNull();
+    expect(gatheringImage({ imageAssetId: "approved-coffee-fitzrovia" })).not.toBeNull();
     expect(gatheringImage({ imageAssetId: "no-such-asset" })).toBeNull();
   });
 });

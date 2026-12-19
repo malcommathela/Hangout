@@ -46,7 +46,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 2,
     time: "10:00",
     capacity: 6,
-    imageAssetId: "pending-coffee-fitzrovia",
+    imageAssetId: "approved-coffee-fitzrovia",
   },
   {
     title: "Long-table dinner at Bonnington Café",
@@ -72,7 +72,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 3,
     time: "18:30",
     capacity: 6,
-    imageAssetId: "pending-board-games-borough",
+    imageAssetId: "approved-board-games-borough",
   },
   {
     title: "Hyde Park loop, then hot drinks",
@@ -85,7 +85,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 6,
     time: "11:00",
     capacity: 8,
-    imageAssetId: "pending-walk-hyde-park",
+    imageAssetId: "approved-walk-hyde-park",
   },
   {
     title: "Parliament Hill walk and Hampstead coffee",
@@ -98,7 +98,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 9,
     time: "11:00",
     capacity: 6,
-    imageAssetId: "pending-walk-hampstead-heath",
+    imageAssetId: "approved-walk-hampstead-heath",
   },
   {
     title: "Greenwich Park wander to the hilltop view",

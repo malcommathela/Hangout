@@ -6,7 +6,28 @@ export interface ApprovedImage {
   credit: string;
 }
 
-export const APPROVED_GATHERING_IMAGES: Record<string, ApprovedImage> = {};
+export const APPROVED_GATHERING_IMAGES: Record<string, ApprovedImage> = {
+  "approved-coffee-fitzrovia": {
+    src: "/images/approved/coffee-fitzrovia.jpg",
+    alt: "Coffee cups lined up on a shelf in a London coffee shop",
+    credit: "Photo: Bex Walton / Wikimedia Commons (CC BY 2.0)",
+  },
+  "approved-board-games-borough": {
+    src: "/images/approved/board-games-borough.jpg",
+    alt: "Colourful board game pawns and a red dice on a game board",
+    credit: "Photo: Maria Eklind / Wikimedia Commons (CC BY-SA 2.0)",
+  },
+  "approved-walk-hyde-park": {
+    src: "/images/approved/walk-hyde-park.jpg",
+    alt: "Friends walking away along a snowy path in Kensington Gardens, London",
+    credit: "Photo: CGP Grey / Wikimedia Commons (CC BY 2.0)",
+  },
+  "approved-walk-hampstead-heath": {
+    src: "/images/approved/walk-hampstead-heath.jpg",
+    alt: "Two people walking along a tree-lined autumn path on Hampstead Heath",
+    credit: "Photo: Garry Knight / Wikimedia Commons (CC BY-SA 2.0)",
+  },
+};
 
 export function gatheringImage(
   gathering: Pick<Gathering, "imageAssetId">,

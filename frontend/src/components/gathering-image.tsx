@@ -31,7 +31,7 @@ export function GatheringImage({
     );
   }
   return (
-    <span aria-hidden="true" className={cn("absolute inset-0 block overflow-hidden", className)}>
+    <span className={cn("absolute inset-0 block overflow-hidden", className)}>
       <Image
         src={image.src}
         alt={image.alt}
@@ -40,6 +40,9 @@ export function GatheringImage({
         sizes={sizes}
         className="object-cover"
       />
+      <span className="absolute bottom-1.5 left-1.5 max-w-[85%] truncate rounded bg-white/85 px-1.5 py-0.5 text-[10px] font-medium text-ink backdrop-blur-sm">
+        {image.credit}
+      </span>
     </span>
   );
 }
