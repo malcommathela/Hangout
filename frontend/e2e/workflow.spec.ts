@@ -162,6 +162,10 @@ test("complete host-to-participant workflow against the local backend", async ({
 
   await participantPage.goto("/profile");
   await participantPage.getByRole("button", { name: "Edit profile" }).click();
+  const profileDisplayName = participantPage.getByLabel("Display name");
+  if (!(await profileDisplayName.inputValue())) {
+    await profileDisplayName.fill("E2E participant");
+  }
   await participantPage.getByLabel("City").fill("Manchester");
   await participantPage.getByRole("button", { name: "Save profile" }).click();
   await expect(participantPage.getByText("Profile saved.")).toBeVisible();

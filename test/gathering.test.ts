@@ -67,6 +67,49 @@ describe("gatherings", () => {
     ).toBe("host-1");
   });
 
+  it("stores and returns a per-gathering imageAssetId", async () => {
+    const created = await create("host-1", {
+      imageAssetId: "pending-coffee-fitzrovia",
+    });
+    expect(created.statusCode).toBe(201);
+    const createdBody = parseBody(created) as {
+      gathering: Record<string, unknown>;
+    };
+    expect(createdBody.gathering.imageAssetId).toBe("pending-coffee-fitzrovia");
+    const id = String(createdBody.gathering.gatheringId);
+    expect(repository.gatherings.get(id)?.imageAssetId).toBe(
+      "pending-coffee-fitzrovia",
+    );
+
+    const found = await handler(
+      event({ httpMethod: "GET", path: `/gatherings/${id}` }),
+    );
+    expect(parseBody(found)).toMatchObject({
+      gathering: { imageAssetId: "pending-coffee-fitzrovia" },
+    });
+
+    const list = await handler(
+      event({ httpMethod: "GET", path: "/gatherings" }),
+    );
+    expect(parseBody(list)).toMatchObject({
+      gatherings: [{ imageAssetId: "pending-coffee-fitzrovia" }],
+    });
+  });
+
+  it("rejects malformed imageAssetId values and omits the field when absent", async () => {
+    expect(
+      (await create("host-1", { imageAssetId: "Bad ID!" })).statusCode,
+    ).toBe(400);
+    expect(
+      (await create("host-1", { imageAssetId: "../escape" })).statusCode,
+    ).toBe(400);
+    expect((await create("host-1", { imageAssetId: "" })).statusCode).toBe(400);
+    const created = await create("host-1");
+    expect(parseBody(created)).not.toMatchObject({
+      gathering: { imageAssetId: expect.anything() },
+    });
+  });
+
   it("rejects a client-supplied hostId", async () => {
     const result = await create("host-1", { hostId: "someone-else" });
     expect(result.statusCode).toBe(400);
