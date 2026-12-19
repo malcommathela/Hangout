@@ -60,6 +60,32 @@ export function getStoredSession(): Session | null {
   return readStoredSession();
 }
 
+export function idTokenExpiryMs(session: Session): number | null {
+  try {
+    const payload = decodeJwtPayload(session.idToken || session.accessToken);
+    return typeof payload.exp === "number" ? payload.exp * 1000 : null;
+  } catch {
+    return null;
+  }
+}
+
+export function sessionExpiryMs(session: Session): number {
+  const fromToken = idTokenExpiryMs(session);
+  return fromToken === null ? session.expiresAt : Math.min(session.expiresAt || fromToken, fromToken);
+}
+
+export type SessionRestoreDecision = "valid" | "refresh" | "clear";
+
+export function sessionRestoreDecision(session: Session | null, now: number = Date.now()): SessionRestoreDecision {
+  if (!session || !(session.idToken || session.accessToken)) return "clear";
+  if (sessionExpiryMs(session) - now > 60_000) return "valid";
+  return session.refreshToken ? "refresh" : "clear";
+}
+
+export function isSessionExpired(session: Session, now: number = Date.now()): boolean {
+  return sessionRestoreDecision(session, now) !== "valid";
+}
+
 function sessionFromAuthResult(
   email: string,
   result: { IdToken?: string; AccessToken?: string; RefreshToken?: string; ExpiresIn?: number },
@@ -74,7 +100,7 @@ function sessionFromAuthResult(
     refreshToken: result.RefreshToken ?? previousRefreshToken ?? "",
     email: typeof payload.email === "string" ? payload.email : email,
     sub: typeof payload.sub === "string" ? payload.sub : "",
-    expiresAt: Date.now() + (result.ExpiresIn ?? 3600) * 1000,
+    expiresAt: typeof payload.exp === "number" ? payload.exp * 1000 : Date.now() + (result.ExpiresIn ?? 3600) * 1000,
   };
 }
 
@@ -138,11 +164,7 @@ export async function confirmSignUp(email: string, code: string): Promise<void> 
   );
 }
 
-export async function getValidAccessToken(): Promise<string | null> {
-  const session = readStoredSession();
-  if (!session) return null;
-  if (session.expiresAt - Date.now() > 60_000) return session.idToken || session.accessToken;
-  if (!session.refreshToken) return session.idToken || session.accessToken;
+async function refreshStoredSession(session: Session): Promise<Session | null> {
   try {
     const response = await cognitoClient().send(
       new InitiateAuthCommand({
@@ -151,15 +173,34 @@ export async function getValidAccessToken(): Promise<string | null> {
         AuthParameters: { REFRESH_TOKEN: session.refreshToken },
       }),
     );
-    const refreshed = sessionFromAuthResult(session.email, response.AuthenticationResult ?? {}, session.refreshToken, session.idToken);
+    const result = response.AuthenticationResult;
+    if (!result?.IdToken && !result?.AccessToken) throw new Error("Refresh returned no tokens");
+    const refreshed = sessionFromAuthResult(session.email, result, session.refreshToken, session.idToken);
     storeSession(refreshed);
     window.dispatchEvent(new Event("hh-session-changed"));
-    return refreshed.idToken || refreshed.accessToken;
+    return refreshed;
   } catch {
     clearSession();
     window.dispatchEvent(new Event("hh-session-changed"));
     return null;
   }
+}
+
+export async function restoreSession(): Promise<Session | null> {
+  const session = readStoredSession();
+  const decision = sessionRestoreDecision(session);
+  if (decision === "valid") return session;
+  if (decision === "refresh" && session) return refreshStoredSession(session);
+  if (session) {
+    clearSession();
+    window.dispatchEvent(new Event("hh-session-changed"));
+  }
+  return null;
+}
+
+export async function getValidAccessToken(): Promise<string | null> {
+  const session = await restoreSession();
+  return session ? session.idToken || session.accessToken : null;
 }
 
 export function cognitoErrorMessage(err: unknown): string {

@@ -342,7 +342,7 @@ Manage requests
                 </>
               ) : (
                 <>
-                  <Button className="h-11 w-full rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover" render={<Link href="/sign-in" />}>
+                  <Button className="h-11 w-full rounded-full bg-forest text-sm font-semibold text-paper hover:bg-forest-hover" render={<Link href={`/sign-in?returnUrl=${encodeURIComponent(`/gatherings/${gatheringId}`)}`} />}>
 Sign in to request a place
 </Button>
                   <p className="mt-3 text-sm text-muted-text">Your host will review your request before your place is confirmed.</p>

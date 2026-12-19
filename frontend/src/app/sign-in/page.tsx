@@ -1,17 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/lib/auth";
+import { safeReturnUrl } from "@/lib/redirect";
 import { cognitoErrorMessage, confirmForgotPassword, forgotPassword } from "@/lib/session";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function SignInPage() {
+function SignInContent() {
   const router = useRouter();
-  const { signIn } = useAuth();
+  const searchParams = useSearchParams();
+  const { signIn, session, ready } = useAuth();
+  const returnUrl = safeReturnUrl(searchParams.get("returnUrl"));
+
+  useEffect(() => {
+    if (ready && session) router.replace(returnUrl);
+  }, [ready, session, router, returnUrl]);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +35,7 @@ export default function SignInPage() {
     setBusy(true);
     try {
       await signIn(email.trim(), password);
-      router.push("/discover");
+      router.replace(safeReturnUrl(returnUrl));
     } catch (err) {
       setError(cognitoErrorMessage(err));
     } finally {
@@ -68,6 +75,10 @@ export default function SignInPage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  if (!ready || session) {
+    return <p className="px-5 py-16 text-center text-muted-text lg:px-16">Loading…</p>;
   }
 
   return (
@@ -159,11 +170,19 @@ export default function SignInPage() {
 
         <p className="mt-6 text-sm text-muted-text">
           New to Holiday Hangout?{" "}
-          <Link href="/sign-up" className="font-semibold text-forest underline-offset-4 hover:underline">
+          <Link href={`/sign-up?returnUrl=${encodeURIComponent(returnUrl)}`} className="font-semibold text-forest underline-offset-4 hover:underline">
             Create a profile
           </Link>
         </p>
       </section>
     </div>
+  );
+}
+
+export default function SignInPage() {
+  return (
+    <Suspense fallback={<p className="px-5 py-16 text-center text-muted-text lg:px-16">Loading…</p>}>
+      <SignInContent />
+    </Suspense>
   );
 }
