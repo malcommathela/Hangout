@@ -26,8 +26,20 @@ export function formatTimeRange(iso: string): string {
 export function placesLabel(confirmedCount: number, capacity: number): string {
   const left = Math.max(capacity - confirmedCount, 0);
   if (left === 0) return "Gathering full";
-  if (left === 1) return "1 place left";
-  return `${left} places left`;
+  if (left === 1) return "1 spot left";
+  return `${left} spots left`;
+}
+
+export function formatCardDate(iso: string): string {
+  const date = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} • ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+export function categoryDisplayLabel(activityType: string): string {
+  if (activityType === "Food & drink") return "Dining";
+  if (activityType === "Arts & culture") return "Culture";
+  return activityType;
 }
 
 export function imageForActivity(activityType: string, title = ""): string {

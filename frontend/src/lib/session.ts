@@ -156,7 +156,9 @@ export async function getValidAccessToken(): Promise<string | null> {
     window.dispatchEvent(new Event("hh-session-changed"));
     return refreshed.idToken || refreshed.accessToken;
   } catch {
-    return session.idToken || session.accessToken;
+    clearSession();
+    window.dispatchEvent(new Event("hh-session-changed"));
+    return null;
   }
 }
 

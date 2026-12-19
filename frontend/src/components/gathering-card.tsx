@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { formatDateLabel, imageForActivity, placesLabel } from "@/lib/format";
+import { categoryDisplayLabel, formatCardDate, imageForActivity, placesLabel } from "@/lib/format";
 import { Gathering } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export function GatheringCard({ gathering, className }: { gathering: Gathering; className?: string }) {
+  const isFull = gathering.confirmedCount >= gathering.capacity;
+  const isCancelled = gathering.status === "CANCELLED";
   return (
     <Link
       href={`/gatherings/${gathering.gatheringId}`}
@@ -13,7 +15,7 @@ export function GatheringCard({ gathering, className }: { gathering: Gathering; 
         className,
       )}
     >
-      <div className="relative h-44 overflow-hidden">
+      <div className="relative aspect-[4/3] overflow-hidden">
         <Image
           src={imageForActivity(gathering.activityType, gathering.title)}
           alt=""
@@ -21,23 +23,41 @@ export function GatheringCard({ gathering, className }: { gathering: Gathering; 
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 390px"
           className="object-cover transition duration-300 group-hover:scale-[1.03]"
         />
-      </div>
-      <div className="flex flex-col gap-1.5 p-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">
-            {formatDateLabel(gathering.startTime)}
-          </p>
-          <span className="rounded-full bg-blush px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-terracotta">
-            {placesLabel(gathering.confirmedCount, gathering.capacity)}
+        <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-sm">
+          {categoryDisplayLabel(gathering.activityType)}
+        </span>
+        {isCancelled ? (
+          <span className="absolute top-3 left-[104px] rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-muted-text">
+            Cancelled
           </span>
+        ) : isFull ? (
+          <span className="absolute top-3 left-[104px] rounded-full bg-mist px-2.5 py-1 text-xs font-semibold text-muted-text">
+            Full
+          </span>
+        ) : (
+          <span className="absolute top-3 left-[104px] rounded-full bg-terracotta px-2.5 py-1 text-xs font-semibold text-white">
+            Open
+          </span>
+        )}
+        <span className="absolute top-3 right-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium whitespace-nowrap text-ink backdrop-blur-sm">
+          {placesLabel(gathering.confirmedCount, gathering.capacity)}
+        </span>
+      </div>
+      <div className="flex items-start justify-between gap-3 p-4">
+        <div className="min-w-0">
+          <h3 className="font-display text-[22px] leading-[26px] font-bold text-ink">{gathering.title}</h3>
+          <p className="mt-1.5 text-[13px] text-muted-text">{formatCardDate(gathering.startTime)}</p>
+          <p className="text-[13px] text-muted-text">
+            {gathering.venueName} · {gathering.city}
+          </p>
         </div>
-        <h3 className="font-display text-[28px] leading-[30px] font-normal tracking-[-0.28px] text-ink">
-          {gathering.title}
-        </h3>
-        <p className="text-sm text-muted-text">
-          {gathering.venueName} · {gathering.city}
-        </p>
-        <p className="mt-1 text-sm text-muted-text">Hosted by a neighbor</p>
+        <Image
+          src="/images/alex.png"
+          alt=""
+          width={36}
+          height={36}
+          className="mt-1 size-9 shrink-0 rounded-full object-cover"
+        />
       </div>
     </Link>
   );

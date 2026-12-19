@@ -62,7 +62,7 @@ export function SiteHeader() {
                   href={link.href}
                   aria-current={activeSection === link.section ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-4 py-2 text-[15px] font-medium transition-colors",
+                    "rounded-full px-3 py-2 text-[15px] font-medium whitespace-nowrap transition-colors lg:px-4",
                     activeSection === link.section
                       ? "bg-blush text-terracotta"
                       : "text-ink hover:text-terracotta",
@@ -73,7 +73,7 @@ export function SiteHeader() {
               ))}
             </nav>
             <div className="flex items-center gap-3">
-              <Button render={<Link href="/create" />} className="hidden rounded-full bg-forest px-6 py-3 text-sm font-semibold text-white transition hover:bg-forest-hover sm:inline-flex">
+              <Button render={<Link href="/create" />} className="hidden rounded-full bg-forest px-6 py-3 text-sm font-semibold whitespace-nowrap text-white transition hover:bg-forest-hover lg:inline-flex">
                 <HugeiconsIcon icon={PlusSignIcon} size={16} />
                 Host a gathering
               </Button>
@@ -100,7 +100,7 @@ export function SiteHeader() {
         ) : (
           <>
             <nav aria-label="Primary" className="hidden items-center gap-7 text-[15px] font-medium text-ink md:flex">
-              <Link href="/discover" className="hover:text-terracotta">Discover</Link>
+              <Link href="/discover" aria-current={activeSection === "discover" ? "page" : undefined} className={activeSection === "discover" ? "text-terracotta" : "hover:text-terracotta"}>Discover</Link>
               <Link href="/#how-it-works" className="hover:text-terracotta">How it works</Link>
               <Link href="/hosting" className="hover:text-terracotta">Host</Link>
               <Link href="/sign-in" className="hover:text-terracotta">Sign in</Link>
