@@ -6,7 +6,9 @@ import Link from "next/link";
 import {
   ArrowRight01Icon,
   Calendar01Icon,
+  ListViewIcon,
   Location01Icon,
+  MapPinpoint01Icon,
   Search01Icon,
   SlidersHorizontalIcon,
   SparklesIcon,
@@ -23,7 +25,6 @@ import { GatheringCard } from "@/components/gathering-card";
 const categories = [
   { label: "All", value: undefined as string | undefined },
   { label: "Dining", value: "Food & drink" },
-  { label: "Coffee", value: "Coffee" },
   { label: "Outdoors", value: "Outdoors" },
   { label: "Culture", value: "Arts & culture" },
   { label: "Games", value: "Games" },
@@ -37,6 +38,8 @@ export default function DiscoverPage() {
   const [dateFrom, setDateFrom] = useState("");
   const [spotsOnly, setSpotsOnly] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
+  const [viewMode, setViewMode] = useState<"list" | "map">("list");
+  const [distanceMiles] = useState(10);
   const [gatherings, setGatherings] = useState<Gathering[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -93,9 +96,22 @@ export default function DiscoverPage() {
 
   const filterPanel = (
     <div className="flex flex-col gap-6">
+      <section aria-label="Search">
+        <label className="flex h-11 items-center gap-2.5 rounded-lg border border-line bg-white px-3.5 focus-within:border-terracotta">
+          <HugeiconsIcon icon={Search01Icon} size={18} className="shrink-0 text-muted-text" />
+          <input
+            aria-label="Search gatherings"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search gatherings"
+            className="w-full bg-transparent text-sm outline-none placeholder:text-muted-text"
+          />
+        </label>
+      </section>
+
       <section aria-label="Categories">
-        <h2 className="text-sm font-semibold text-ink">Categories</h2>
-        <div className="mt-3 flex flex-wrap gap-2 lg:flex-col lg:items-start">
+        <h2 className="text-xs font-bold tracking-[0.14em] text-ink uppercase">Categories</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
           {categories.map((item) => (
             <button
               key={item.label}
@@ -103,9 +119,9 @@ export default function DiscoverPage() {
               onClick={() => setCategory(item)}
               aria-pressed={category.label === item.label}
               className={cn(
-                "h-10 rounded-full border px-4 text-sm font-semibold transition",
+                "h-9 rounded-full border px-3.5 text-[13px] font-medium transition",
                 category.label === item.label
-                  ? "border-forest bg-forest text-white"
+                  ? "border-transparent bg-amber-brand text-ink"
                   : "border-line bg-white text-ink hover:border-terracotta/50",
               )}
             >
@@ -129,6 +145,29 @@ export default function DiscoverPage() {
             className="w-full bg-transparent text-sm outline-none"
           />
         </label>
+      </section>
+
+      <hr className="border-line" />
+
+      <section aria-label="Distance">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold tracking-[0.14em] text-ink uppercase">Distance</h2>
+          <span className="text-xs text-muted-text">{distanceMiles} mi</span>
+        </div>
+        <input
+          type="range"
+          min={1}
+          max={50}
+          value={distanceMiles}
+          disabled
+          aria-label="Distance in miles (available with map view)"
+          title="Distance filtering arrives with map view"
+          className="mt-3 w-full accent-terracotta disabled:opacity-60"
+        />
+        <div className="flex justify-between text-[11px] text-muted-text">
+          <span>1 mi</span>
+          <span>50 mi</span>
+        </div>
       </section>
 
       <hr className="border-line" />
@@ -184,16 +223,15 @@ export default function DiscoverPage() {
             <h1 className="font-display text-4xl font-bold text-ink">Discover</h1>
             <p className="mt-1.5 text-muted-text">Find welcoming gatherings near you.</p>
           </div>
-          <label className="flex h-[50px] w-full max-w-[420px] items-center gap-2.5 rounded-xl border border-line bg-white px-4 focus-within:border-terracotta">
-            <HugeiconsIcon icon={Search01Icon} size={20} className="shrink-0 text-muted-text" />
-            <input
-              aria-label="Search gatherings"
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              placeholder="Search gatherings"
-              className="w-full bg-transparent text-sm outline-none placeholder:text-muted-text"
-            />
-          </label>
+          <button
+            type="button"
+            onClick={() => setViewMode((mode) => (mode === "list" ? "map" : "list"))}
+            aria-pressed={viewMode === "map"}
+            className="flex h-11 items-center gap-2 rounded-full border border-line bg-white px-5 text-sm font-semibold text-ink shadow-[0_2px_8px_rgba(28,21,16,0.06)] transition hover:border-terracotta/50"
+          >
+            <HugeiconsIcon icon={viewMode === "list" ? MapPinpoint01Icon : ListViewIcon} size={18} />
+            {viewMode === "list" ? "Map View" : "List View"}
+          </button>
         </div>
 
         <button
@@ -259,6 +297,20 @@ export default function DiscoverPage() {
                 </Button>
               </div>
             </div>
+          ) : viewMode === "map" ? (
+            <div className="mt-6 flex flex-col items-center rounded-xl border border-line bg-white px-6 py-24 text-center">
+              <span className="flex size-16 items-center justify-center rounded-full bg-mist text-muted-text">
+                <HugeiconsIcon icon={Location01Icon} size={28} />
+              </span>
+              <h2 className="mt-5 font-display text-2xl font-bold text-ink">Interactive Map View</h2>
+              <p className="mx-auto mt-2 max-w-[420px] text-sm leading-[1.6] text-muted-text">
+                Map visualization is not active yet. When implemented, this view will show geographical markers for all gatherings matching your filters.
+              </p>
+              <Button type="button" onClick={() => setViewMode("list")} className="mt-6 rounded-full bg-forest text-white hover:bg-forest-hover">
+                <HugeiconsIcon icon={ListViewIcon} size={18} />
+                List View
+              </Button>
+            </div>
           ) : (
             <>
               {featured && (
@@ -296,10 +348,10 @@ export default function DiscoverPage() {
                 </h2>
                 <button
                   type="button"
-                  onClick={() => setCategory(categories.find((c) => c.value === "Coffee") ?? categories[0])}
+                  onClick={() => setCategory(categories.find((c) => c.label === "Dining") ?? categories[0])}
                   className="flex items-center gap-1.5 text-sm font-semibold text-terracotta"
                 >
-                  See coffee gatherings
+                  See dining gatherings
                   <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
                 </button>
               </div>

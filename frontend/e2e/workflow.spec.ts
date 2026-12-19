@@ -120,7 +120,7 @@ test("complete host-to-participant workflow against the local backend", async ({
   await participantPage.screenshot({ path: "test-results/screenshots/details-desktop.png", fullPage: true });
   await participantPage.getByRole("button", { name: "Request to join" }).click();
   await expect(participantPage.getByText("Request sent")).toBeVisible();
-  await expect(participantPage.getByText("Your request", { exact: true })).toBeVisible();
+  await expect(participantPage.getByText("Status", { exact: true })).toBeVisible();
   await signOut(participantPage);
 
   const contenderContext: BrowserContext = await browser.newContext();

@@ -23,7 +23,7 @@ import {
   requestParticipation,
 } from "@/lib/api";
 import { GatheringCard } from "@/components/gathering-card";
-import { formatLongDate, formatTimeRange, imageForActivity, placesLabel } from "@/lib/format";
+import { formatLongDate, formatTimeRange, imageForActivity } from "@/lib/format";
 import { getHostedIds } from "@/lib/hosted";
 import { isSavedId, toggleSavedId } from "@/lib/saved";
 import { Gathering, Participation } from "@/lib/types";
@@ -181,24 +181,26 @@ Back to discover
 
   return (
     <div className="bg-canvas">
-      <div className="mx-auto w-full max-w-[1440px] px-5 pb-16 lg:px-28">
-        <Link href="/discover" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-forest">
-          <HugeiconsIcon icon={ArrowLeft01Icon} size={16} />
-          Back to discover
+      <div className="relative h-[350px] w-full md:h-[500px]">
+        <Image
+          src={imageForActivity(gathering.activityType, gathering.title)}
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover"
+        />
+        <Link
+          href="/discover"
+          aria-label="Back to discover"
+          className="absolute top-4 left-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/90 text-ink shadow backdrop-blur transition hover:bg-white focus-visible:outline-2 focus-visible:outline-forest lg:left-10"
+        >
+          <HugeiconsIcon icon={ArrowLeft01Icon} size={20} />
         </Link>
+      </div>
 
-        <div className="relative mt-5 h-[280px] overflow-hidden rounded-[24px] lg:h-[380px]">
-          <Image
-            src={imageForActivity(gathering.activityType, gathering.title)}
-            alt=""
-            fill
-            priority
-            sizes="(max-width: 1024px) 100vw, 1216px"
-            className="object-cover"
-          />
-        </div>
-
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_380px]">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pb-16 lg:px-10">
+        <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_380px]">
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex rounded-full bg-butter px-3 py-1 text-xs font-bold tracking-[0.96px] text-ink uppercase">
@@ -222,6 +224,27 @@ Back to discover
               </span>
             </div>
 
+            {isHost && hostRequests && hostRequests.filter((p) => p.status === "APPROVED").length > 0 && (
+              <>
+                <h2 className="mt-10 font-display text-2xl font-bold text-ink">Who&apos;s going</h2>
+                <div className="mt-3 flex items-center gap-3">
+                  <div className="flex -space-x-2.5">
+                    {hostRequests
+                      .filter((p) => p.status === "APPROVED")
+                      .slice(0, 8)
+                      .map((p) => (
+                        <span key={p.participationId} className="flex size-10 items-center justify-center rounded-full border-2 border-canvas bg-sage text-forest">
+                          <HugeiconsIcon icon={UserGroupIcon} size={16} />
+                        </span>
+                      ))}
+                  </div>
+                  <p className="text-sm text-muted-text">
+                    {hostRequests.filter((p) => p.status === "APPROVED").length} confirmed
+                  </p>
+                </div>
+              </>
+            )}
+
             <h2 className="mt-10 font-display text-[28px] leading-[34px] text-ink">A little about the evening</h2>
             <p className="mt-3 max-w-[640px] leading-6 text-muted-text">{gathering.description}</p>
 
@@ -231,38 +254,31 @@ Back to discover
             </p>
           </div>
 
-          <aside className="h-fit rounded-[20px] border border-line bg-paper p-6 lg:sticky lg:top-24">
-            <h2 className="font-display text-[28px] leading-[34px] text-ink">The details</h2>
-            <ul className="mt-5 flex flex-col gap-5">
-              <li className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
-                  <HugeiconsIcon icon={Calendar01Icon} size={20} />
-                </span>
+          <aside className="h-fit rounded-xl border border-line bg-white p-6 shadow-[0_2px_12px_rgba(28,21,16,0.08)] lg:sticky lg:top-24">
+            <ul className="flex flex-col gap-5">
+              <li className="flex gap-2.5">
+                <HugeiconsIcon icon={Calendar01Icon} size={18} className="mt-0.5 shrink-0 text-terracotta" />
                 <span>
-                  <span className="block text-[15px] font-semibold text-ink">{formatLongDate(gathering.startTime)}</span>
+                  <span className="block text-sm font-semibold text-ink">Date &amp; Time</span>
                   <span className="block text-sm text-muted-text">
-                    {formatTimeRange(gathering.startTime)} · {gathering.city} time
+                    {formatLongDate(gathering.startTime)} at {formatTimeRange(gathering.startTime).split("–")[0]}
                   </span>
                 </span>
               </li>
-              <li className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
-                  <HugeiconsIcon icon={Location01Icon} size={20} />
-                </span>
+              <li className="flex gap-2.5">
+                <HugeiconsIcon icon={Location01Icon} size={18} className="mt-0.5 shrink-0 text-terracotta" />
                 <span>
-                  <span className="block text-[15px] font-semibold text-ink">
-                    {gathering.venueName} · Public venue
-                  </span>
-                  <span className="block text-sm text-muted-text">{gathering.venueAddress}</span>
+                  <span className="block text-sm font-semibold text-ink">Location</span>
+                  <span className="block text-sm text-muted-text">{gathering.venueName} · {gathering.venueAddress}</span>
                 </span>
               </li>
-              <li className="flex gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-sage text-forest">
-                  <HugeiconsIcon icon={UserGroupIcon} size={20} />
-                </span>
+              <li className="flex gap-2.5">
+                <HugeiconsIcon icon={UserGroupIcon} size={18} className="mt-0.5 shrink-0 text-terracotta" />
                 <span>
-                  <span className="block text-[15px] font-semibold text-ink">{placesLabel(gathering.confirmedCount, gathering.capacity)}</span>
-                  <span className="block text-sm text-muted-text">Small group, with host approval</span>
+                  <span className="block text-sm font-semibold text-ink">Capacity</span>
+                  <span className="block text-sm text-muted-text">
+                    {left > 0 ? `${left} spots left (out of ${gathering.capacity})` : `Gathering full (out of ${gathering.capacity})`}
+                  </span>
                 </span>
               </li>
             </ul>
@@ -286,8 +302,12 @@ Manage requests
               ) : mine ? (
                 <>
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-semibold text-ink">Your request</span>
-                    <StatusBadge status={mine.status} />
+                    <span className="text-sm font-semibold text-ink">Status</span>
+                    {mine.status === "APPROVED" ? (
+                      <span className="rounded-full bg-[#6b8f71] px-2.5 py-1 text-xs font-semibold text-white">Approved</span>
+                    ) : (
+                      <StatusBadge status={mine.status} />
+                    )}
                   </div>
                   <p className="mt-2 text-sm text-muted-text">
                     {mine.status === "PENDING" && "The host will review your request before your place is confirmed."}
@@ -301,7 +321,7 @@ Manage requests
                     <Button
                       type="button"
                       onClick={() => downloadCalendarFile(gathering)}
-                      className="mt-3 h-11 w-full rounded-full bg-sage text-sm font-semibold text-ink hover:bg-sage/80"
+                      className="mt-3 h-11 w-full rounded-full bg-[#6b8f71] text-sm font-semibold text-white hover:bg-[#5d7d63]"
                     >
                       <HugeiconsIcon icon={Calendar01Icon} size={18} />
                       Add to Calendar
