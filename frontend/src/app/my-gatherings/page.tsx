@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight01Icon, Clock01Icon, HeartIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -13,7 +12,8 @@ import {
   listGatherings,
   listMyParticipations,
 } from "@/lib/api";
-import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatDateLabel } from "@/lib/format";
 import { loadHostedGatherings } from "@/lib/hosted";
 import { getSavedIds } from "@/lib/saved";
 import { Gathering, Participation } from "@/lib/types";
@@ -188,12 +188,10 @@ Discover gatherings
               const content = (
                 <>
                   <span className="relative size-16 shrink-0 overflow-hidden rounded-[12px]">
-                    <Image
-                      src={imageForActivity(gathering?.activityType ?? "", gathering?.title ?? "")}
-                      alt=""
-                      fill
+                    <GatheringImage
+                      gathering={{ imageAssetId: gathering?.imageAssetId }}
+                      iconSize={20}
                       sizes="64px"
-                      className="object-cover"
                     />
                   </span>
                   <span className="min-w-0 flex-1">
@@ -297,7 +295,7 @@ Discover gatherings
                 <Link href={`/gatherings/${gathering.gatheringId}`} className="flex items-center justify-between gap-4 rounded-xl border border-line bg-white p-4 transition hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,21,16,0.12)]">
                   <span className="flex min-w-0 items-center gap-4">
                     <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
-                      <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="64px" className="object-cover" />
+                      <GatheringImage gathering={gathering} iconSize={20} sizes="64px" />
                     </span>
                     <span className="min-w-0">
                       <span className="block text-xs font-bold tracking-[0.96px] text-terracotta uppercase">{formatDateLabel(gathering.startTime)}</span>

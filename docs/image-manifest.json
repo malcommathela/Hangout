@@ -1,0 +1,269 @@
+{
+  "version": 1,
+  "auditedAt": "2026-12-19",
+  "policy": "Pinterest is the exclusive discovery source for photographs. A Pinterest pin is a discovery reference only and grants no reuse rights. A photograph may be bundled only when the original creator/source is identified from the pin and a licence or permission permitting use in this application is verified and recorded. Pexels, Unsplash and AI-generated substitutes are not permitted. Unverified photographs are removed and their gathering slots stay blocked with a branded fallback.",
+  "approved": [],
+  "retainedNonPhotographic": [
+    {
+      "assetId": "brand-mark",
+      "path": "frontend/public/images/brand.svg",
+      "kind": "branding-svg",
+      "sha256": "931c57171b4b4a6a5b7428645b1b5fd01167c189ede6e8ccba8527f7d4e4662f",
+      "creator": "Holiday Hangout project brand asset",
+      "sourceUrl": null,
+      "pinUrl": null,
+      "licence": "Project branding asset; not a photograph."
+    },
+    {
+      "assetId": "favicon",
+      "path": "frontend/src/app/favicon.ico",
+      "kind": "branding-icon",
+      "sha256": null,
+      "creator": "Holiday Hangout project brand asset",
+      "sourceUrl": null,
+      "pinUrl": null,
+      "licence": "Project branding asset; not a photograph."
+    }
+  ],
+  "removed": [
+    {
+      "assetId": "portrait-alex",
+      "path": "frontend/public/images/alex.png",
+      "kind": "photograph",
+      "sha256": "a1b7e4a64eaab383671ca3bd89a122bdba9f25675c65ed623566d74d6df214aa",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "portrait-maya",
+      "path": "frontend/public/images/maya.png",
+      "kind": "photograph",
+      "sha256": "c25e2264b5b715cb3ecbc244ea16f52239958d62b493760512001d04683add17",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "portrait-priya",
+      "path": "frontend/public/images/priya.png",
+      "kind": "photograph",
+      "sha256": "b0150847abba95c2d1fb5919bae337a215f690a056d2c6dea547dfb972c70d59",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "portrait-sam",
+      "path": "frontend/public/images/sam.png",
+      "kind": "photograph",
+      "sha256": "d806bbbffadca012d859c05206b76f61be1b0de398427b79771975c0539b130b",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "portrait-sofia",
+      "path": "frontend/public/images/sofia.png",
+      "kind": "photograph",
+      "sha256": "62f2888b195c50726d4a23486cc5b369a8efe55e1e9a39c62df6b11f51e189bd",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-books",
+      "path": "frontend/public/images/books.png",
+      "kind": "photograph",
+      "sha256": "0cd8e0d81d1e2e9e80de080af54ff194a5689859bd3d6a8559cc16252f50046e",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-coffee",
+      "path": "frontend/public/images/coffee.png",
+      "kind": "photograph",
+      "sha256": "5ab89b3c17145879d9e54cf876cb28b8aef44067edd91d0d41cb4f11176508a5",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-landing",
+      "path": "frontend/public/images/landing.png",
+      "kind": "photograph",
+      "sha256": "3dd6de276cdaf3237e592e8298e0e5d18bc1813d40e5975b3c298b7c5a995ce9",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-sketch",
+      "path": "frontend/public/images/sketch.png",
+      "kind": "photograph",
+      "sha256": "2cbb649c9cb4299dbcbc193fb7b48823947de0332480d0dd1aa3249fa79fe755",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-supper",
+      "path": "frontend/public/images/supper.png",
+      "kind": "photograph",
+      "sha256": "8239efe519095edaac68266be89a4fcc4cb233f1efb6b7769cd294149a2f4668",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "figma-walk",
+      "path": "frontend/public/images/walk.png",
+      "kind": "photograph",
+      "sha256": "12afabffcf5e03efbc2e0e5f5c64d28e60cc9a4d3c7304ed202b91348d39ce8a",
+      "classification": "unknown-origin",
+      "previousCredit": "Figma design file asset; no creator, source or licence recorded.",
+      "pinUrl": null,
+      "permissionEvidence": null,
+      "disposition": "removed: reuse rights cannot be established"
+    },
+    {
+      "assetId": "seed-board-games",
+      "path": "frontend/public/images/seed/board-games.jpg",
+      "kind": "photograph",
+      "sha256": "e6aaaad09b37961fecd7837faecbdbc9e565522cd62aff3ea49bdb07def9b799",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Pavel Danilyuk — https://www.pexels.com/photo/a-group-of-people-playing-board-game-8111367/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    },
+    {
+      "assetId": "seed-dinner",
+      "path": "frontend/public/images/seed/dinner.jpg",
+      "kind": "photograph",
+      "sha256": "65777bdf8567506ba7f6d075faae4c812979d1c25370f4dd84256161a98ef088",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Monstera Production — https://www.pexels.com/photo/cheerful-people-having-dinner-together-5876510/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    },
+    {
+      "assetId": "seed-gallery",
+      "path": "frontend/public/images/seed/gallery.jpg",
+      "kind": "photograph",
+      "sha256": "929272c3bf01db154f154656d4f5e89030cff84d8e55e05c8d4042d5899fcd76",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Fran Augusto — https://www.pexels.com/photo/visitors-observing-art-in-a-gallery-setting-33714764/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    },
+    {
+      "assetId": "seed-london-cafe",
+      "path": "frontend/public/images/seed/london-cafe.jpg",
+      "kind": "photograph",
+      "sha256": "883ab9f84fd51215c4535b1cbcc49d154cd007214fab16a681fe0f644dd6446a",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Sergio Mendes — https://www.pexels.com/photo/cozy-london-cafe-with-coffee-in-blue-cup-28543481/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    },
+    {
+      "assetId": "seed-photography",
+      "path": "frontend/public/images/seed/photography.jpg",
+      "kind": "photograph",
+      "sha256": "5cf59d0c25f130afea0c5359de850b6da2ec3c7ddead0a9c3529cf685f94447e",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Patrick Cristobal — https://www.pexels.com/photo/man-holding-camera-3045886/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    },
+    {
+      "assetId": "seed-winter-walk",
+      "path": "frontend/public/images/seed/winter-walk.jpg",
+      "kind": "photograph",
+      "sha256": "c610ae765adcc1099cd2eef0089b82909555e02a17af51e7987ec059033db731",
+      "classification": "photograph with recorded stock licence but no Pinterest provenance",
+      "previousCredit": "Vitaly Gorbachev — https://www.pexels.com/photo/group-of-people-walking-across-a-snow-covered-park-15974628/ — Pexels License",
+      "pinUrl": null,
+      "permissionEvidence": "Pexels License recorded previously; no Pinterest Pin URL or Pinterest discovery evidence recorded.",
+      "disposition": "removed: current policy makes Pinterest the exclusive discovery source and forbids Pexels substitution; no Pin provenance exists"
+    }
+  ],
+  "pinterestAttempts": [
+    {
+      "theme": "cosy London cafe coffee meetup",
+      "pinUrl": "https://www.pinterest.com/pin/178032991489804906/",
+      "creatorShown": "Ken Wilson-Max (pinner)",
+      "originalSourceShown": null,
+      "licenceEvidence": null,
+      "outcome": "rejected: pin page shows no original source licence or permission to reuse"
+    },
+    {
+      "theme": "museum gallery visitors London",
+      "pinUrl": "https://www.pinterest.com/pin/153263193540695307/",
+      "creatorShown": "Philipp Klinger Photography (via flickr.com)",
+      "originalSourceShown": "flickr.com",
+      "licenceEvidence": null,
+      "outcome": "rejected: no reuse licence or permission verified from the original source"
+    },
+    {
+      "theme": "friends playing board games",
+      "pinUrl": "https://www.pinterest.se/pin/gallery-of-alaloum-board-game-caf-triopton-architects-15--17732992277254644/",
+      "creatorShown": "Photograph by Dimitris Kleanthis (pinner: Elina)",
+      "originalSourceShown": "Triopton Architects gallery",
+      "licenceEvidence": null,
+      "outcome": "rejected: no reuse licence or permission verified from the original source"
+    },
+    {
+      "theme": "London park walk in winter",
+      "pinUrl": "https://www.pinterest.com/pin/227009637439186504/",
+      "creatorShown": "Steve Lowy via @SteveLowy (pbs.twimg.com)",
+      "originalSourceShown": "pbs.twimg.com",
+      "licenceEvidence": null,
+      "outcome": "rejected: no reuse licence or permission verified from the original source"
+    }
+  ],
+  "blockedGatheringImages": [
+    { "assetId": "pending-coffee-fitzrovia", "gatheringTitle": "Slow coffee and new faces in Fitzrovia", "theme": "cosy London cafe coffee meetup", "pinUrl": "https://www.pinterest.com/pin/178032991489804906/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-dinner-vauxhall", "gatheringTitle": "Long-table dinner at Bonnington Café", "theme": "small dinner long communal table", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-board-games-borough", "gatheringTitle": "Board games after work in Borough", "theme": "friends playing board games", "pinUrl": "https://www.pinterest.se/pin/gallery-of-alaloum-board-game-caf-triopton-architects-15--17732992277254644/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-walk-hyde-park", "gatheringTitle": "Hyde Park loop, then hot drinks", "theme": "London park walk", "pinUrl": "https://www.pinterest.com/pin/227009637439186504/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-walk-hampstead-heath", "gatheringTitle": "Parliament Hill walk and Hampstead coffee", "theme": "London heath walk", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-walk-greenwich-park", "gatheringTitle": "Greenwich Park wander to the hilltop view", "theme": "London park wander", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-tate-modern", "gatheringTitle": "Tate Modern highlights with a friendly guide-at-heart", "theme": "gallery visitors", "pinUrl": "https://www.pinterest.com/pin/153263193540695307/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-natural-history-museum", "gatheringTitle": "Natural History Museum earth halls, together", "theme": "museum interior visitors", "pinUrl": "https://www.pinterest.com/pin/153263193540695307/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-british-museum", "gatheringTitle": "British Museum morning: Rosetta Stone and beyond", "theme": "museum gallery visitors", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-book-club-piccadilly", "gatheringTitle": "Pages & pastries: bring a book you loved", "theme": "bookshop book club", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-poetry-marylebone", "gatheringTitle": "A quiet hour with poetry in Marylebone", "theme": "bookshop poetry reading", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-photography-leake-street", "gatheringTitle": "Photography walk: light through Leake Street", "theme": "photography walk golden hour", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-sketch-regents-park", "gatheringTitle": "Regent's Park sketch crawl", "theme": "park sketching outdoors", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-lunch-spitalfields", "gatheringTitle": "Hackney lunch club: bring your appetite", "theme": "market lunch street food", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-new-to-london-covent-garden", "gatheringTitle": "New to London? Coffee in Covent Garden", "theme": "coffee meetup newcomers", "pinUrl": "https://www.pinterest.com/pin/178032991489804906/", "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." },
+    { "assetId": "pending-litter-pick-victoria-park", "gatheringTitle": "Community litter-pick and coffee in Victoria Park", "theme": "community park clean-up", "pinUrl": null, "status": "blocked", "reason": "No Pinterest-discovered photograph with verified reuse permission; branded fallback is shown." }
+  ]
+}

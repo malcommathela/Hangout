@@ -12,7 +12,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { listGatherings } from "@/lib/api";
-import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatDateLabel } from "@/lib/format";
 import { Gathering } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { GatheringCard } from "@/components/gathering-card";
@@ -105,13 +106,19 @@ export default function LandingPage() {
 
         <div className="relative mx-auto h-[420px] w-full max-w-[560px] sm:h-[480px] lg:h-[600px]" aria-hidden="true">
           <div className="absolute top-[10%] left-0 z-10 w-[55%] rotate-[-3deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <Image src="/images/alex.png" alt="" width={400} height={500} className="aspect-[4/5] w-full rounded-xl object-cover" />
+            <div className="flex aspect-[4/5] w-full items-center justify-center rounded-xl bg-sage">
+              <Image src="/images/brand.svg" alt="" width={72} height={72} />
+            </div>
           </div>
           <div className="absolute top-0 right-[5%] z-20 w-[50%] rotate-[2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <Image src="/images/seed/dinner.jpg" alt="" width={460} height={460} className="aspect-square w-full rounded-xl object-cover" />
+            <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-blush">
+              <Image src="/images/brand.svg" alt="" width={64} height={64} />
+            </div>
           </div>
           <div className="absolute right-[15%] bottom-[5%] z-30 w-[60%] rotate-[-2deg] rounded-2xl border-4 border-white bg-white shadow-[0_16px_40px_rgba(28,21,16,0.18)] transition-transform duration-500 hover:rotate-0">
-            <Image src="/images/landing.png" alt="" width={480} height={360} className="aspect-[4/3] w-full rounded-xl object-cover" />
+            <div className="flex aspect-[4/3] w-full items-center justify-center rounded-xl bg-butter">
+              <Image src="/images/brand.svg" alt="" width={56} height={56} />
+            </div>
           </div>
         </div>
       </section>
@@ -133,7 +140,7 @@ export default function LandingPage() {
                   className="mr-4 flex shrink-0 items-center gap-3 rounded-full border border-line bg-mist py-2 pr-6 pl-2 transition hover:-translate-y-px hover:shadow-[0_8px_20px_rgba(28,21,16,0.10)]"
                 >
                   <span className="relative size-12 shrink-0 overflow-hidden rounded-full">
-                    <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="48px" className="object-cover" />
+                    <GatheringImage gathering={gathering} iconSize={20} sizes="48px" />
                   </span>
                   <span>
                     <span className="block max-w-[220px] truncate text-sm font-semibold text-ink">{gathering.title}</span>
@@ -234,7 +241,9 @@ export default function LandingPage() {
       <section className="bg-white">
         <div className="mx-auto grid w-full max-w-[1280px] items-center gap-12 px-5 py-20 lg:grid-cols-2 lg:px-10 lg:py-32">
           <div className="relative mx-auto w-full max-w-[460px] rotate-[-1deg] rounded-[2rem] border-8 border-mist bg-white shadow-[0_16px_40px_rgba(28,21,16,0.14)]">
-            <Image src="/images/seed/dinner.jpg" alt="Friends sharing a meal hosted by a neighbor" width={640} height={800} className="aspect-[4/5] w-full rounded-[1.6rem] object-cover" />
+            <div className="flex aspect-[4/5] w-full items-center justify-center rounded-[1.6rem] bg-sage" aria-hidden="true">
+              <Image src="/images/brand.svg" alt="" width={112} height={112} />
+            </div>
           </div>
           <div>
             <h2 className="font-display text-4xl leading-[1.1] font-bold text-ink lg:text-5xl">Open your doors. Grow your community.</h2>

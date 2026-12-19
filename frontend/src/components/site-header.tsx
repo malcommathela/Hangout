@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -78,7 +77,12 @@ export function SiteHeader() {
                 Host a gathering
               </Button>
               <Link href="/profile" aria-label="Your profile" className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-forest">
-                <Image src="/images/alex.png" alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 items-center justify-center rounded-full bg-forest text-sm font-bold text-white"
+                >
+                  {session.email.trim().charAt(0).toUpperCase() || "Y"}
+                </span>
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger className="rounded-full p-2 text-ink md:hidden" aria-label="Open menu">

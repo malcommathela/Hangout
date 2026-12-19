@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { PlusSignIcon, Tick01Icon, Cancel01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -15,7 +14,8 @@ import {
   listGatheringParticipations,
   listGatherings,
 } from "@/lib/api";
-import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatDateLabel } from "@/lib/format";
 import { loadHostedGatherings } from "@/lib/hosted";
 import { Gathering, Participation } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -236,7 +236,7 @@ Host a gathering
                         )}
                       >
                         <span className="relative size-16 shrink-0 overflow-hidden rounded-lg">
-                          <Image src={imageForActivity(gathering.activityType, gathering.title)} alt="" fill sizes="64px" className="object-cover" />
+                          <GatheringImage gathering={gathering} iconSize={20} sizes="64px" />
                         </span>
                         <span className="min-w-0">
                           <span className="text-xs font-bold tracking-[0.96px] text-terracotta uppercase">

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight01Icon, Location01Icon, Tick01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
@@ -137,7 +136,12 @@ function ProfileContent() {
   return (
     <div>
       <section className="flex flex-col items-start gap-6 rounded-[24px] bg-sage px-6 py-8 sm:flex-row sm:items-center sm:px-10">
-        <Image src="/images/alex.png" alt="" width={110} height={110} className="size-[110px] rounded-full object-cover" />
+        <span
+          aria-hidden="true"
+          className="flex size-[110px] shrink-0 items-center justify-center rounded-full bg-forest font-display text-4xl font-bold text-paper"
+        >
+          {(profile?.displayName ?? "Y").trim().charAt(0).toUpperCase() || "Y"}
+        </span>
         <div className="min-w-0 flex-1">
           <p className="text-xs font-bold tracking-[0.96px] text-forest uppercase">Hello, neighbor</p>
           <h1 className="mt-1 font-display text-5xl leading-[56px] text-ink">{profile?.displayName ?? "Your profile"}</h1>

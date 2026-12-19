@@ -1,7 +1,6 @@
 "use client";
 
 import { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import {
@@ -23,7 +22,8 @@ import {
   requestParticipation,
 } from "@/lib/api";
 import { GatheringCard } from "@/components/gathering-card";
-import { formatLongDate, formatTimeRange, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatLongDate, formatTimeRange } from "@/lib/format";
 import { getHostedIds } from "@/lib/hosted";
 import { isSavedId, toggleSavedId } from "@/lib/saved";
 import { Gathering, Participation } from "@/lib/types";
@@ -182,14 +182,7 @@ Back to discover
   return (
     <div className="bg-canvas">
       <div className="relative h-[350px] w-full md:h-[500px]">
-        <Image
-          src={imageForActivity(gathering.activityType, gathering.title)}
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover"
-        />
+        <GatheringImage gathering={gathering} priority sizes="100vw" iconSize={96} />
         <Link
           href="/discover"
           aria-label="Back to discover"

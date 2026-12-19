@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight01Icon,
@@ -15,7 +14,8 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ApiError, listGatherings } from "@/lib/api";
-import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatDateLabel } from "@/lib/format";
 import { Gathering } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -331,12 +331,10 @@ export default function DiscoverPage() {
                     </Button>
                   </div>
                   <div className="relative min-h-[220px] flex-1">
-                    <Image
-                      src={imageForActivity(featured.activityType, featured.title)}
-                      alt=""
-                      fill
+                    <GatheringImage
+                      gathering={featured}
                       sizes="(max-width: 1024px) 100vw, 714px"
-                      className="object-cover"
+                      iconSize={72}
                     />
                   </div>
                 </div>

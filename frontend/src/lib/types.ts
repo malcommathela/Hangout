@@ -8,6 +8,7 @@ export interface Gathering {
   city: string;
   startTime: string;
   capacity: number;
+  imageAssetId?: string;
   confirmedCount: number;
   status: "OPEN" | "CANCELLED";
   createdAt: string;
