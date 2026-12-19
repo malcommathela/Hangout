@@ -134,6 +134,9 @@ function toGathering(
     city: String(item.city),
     startTime: String(item.startTime),
     capacity: Number(item.capacity),
+    ...(typeof item.imageAssetId === "string" && item.imageAssetId
+      ? { imageAssetId: item.imageAssetId }
+      : {}),
     confirmedCount: Number(item.confirmedCount ?? 0),
     status: item.status === "CANCELLED" ? "CANCELLED" : "OPEN",
     createdAt: String(item.createdAt),

@@ -106,6 +106,7 @@ function publicGathering(gathering: Gathering) {
     city: gathering.city,
     startTime: gathering.startTime,
     capacity: gathering.capacity,
+    ...(gathering.imageAssetId ? { imageAssetId: gathering.imageAssetId } : {}),
     confirmedCount: gathering.confirmedCount,
     status: gathering.status,
     createdAt: gathering.createdAt,

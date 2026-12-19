@@ -32,6 +32,10 @@ export const createGatheringSchema = z
     city: z.string().trim().min(1).max(80),
     startTime: z.string().datetime({ offset: true }),
     capacity: z.number().int().min(1).max(1000),
+    imageAssetId: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-]{1,63}$/)
+      .optional(),
   })
   .strict();
 

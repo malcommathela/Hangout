@@ -70,6 +70,7 @@ export function createGathering(
     city: string;
     startTime: string;
     capacity: number;
+    imageAssetId?: string;
   },
 ): Promise<{ gathering: Gathering }> {
   return request("/gatherings", { method: "POST", token, body });
