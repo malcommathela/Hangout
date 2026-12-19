@@ -11,11 +11,11 @@ Pinterest is the exclusive discovery source for photographs. A Pinterest pin is 
 3. Verified permission to use the photograph in this application (a licence permitting reuse, or documented permission from the creator).
 4. The authorised original image, downloaded from its original source (never hotlinked, never scraped from Pinterest), optimised for the web and stored locally under `frontend/public/images/`.
 
-Pexels, Unsplash and AI-generated images are not permitted substitutes. If a suitable photograph cannot be legally sourced this way, the slot stays blocked and the UI shows the branded fallback. No image is described as Pinterest-sourced or licensed unless its provenance has actually been verified.
+Photographs under the Pexels License are also permitted (the project owner authorised Pexels as a source on 2026-12-19) provided creator and source URL are recorded per file; Unsplash and AI-generated images are not used. If a suitable photograph cannot be legally sourced this way, the slot stays blocked and the UI shows the branded fallback. No image is described as Pinterest-sourced or licensed unless its provenance has actually been verified.
 
 ## Audit outcome (2026-12-19)
 
-Every photographic asset previously shipped was removed. Four new photographs with verified Creative Commons licences (below) are now bundled; all other gathering slots remain blocked with the branded fallback.
+Every photographic asset previously shipped was removed. Sixteen new photographs are now bundled, each assigned to exactly one seed gathering: four under verified Creative Commons licences (below) and twelve under the Pexels License (free to use; creator and source recorded per file in the manifest). No gathering slot is blocked any longer.
 
 Non-commercial use does not remove copyright, and a Pinterest pin grants no reuse rights — Pinterest's own licence runs from uploaders to Pinterest. Pinterest pins are therefore used only when the pin links to an original whose licence permits reuse. Targeted searches found no Pinterest pins for the four photographs below, so they are recorded honestly as Commons/Flickr discoveries with `pinUrl: null` rather than claimed as Pinterest-sourced. Their licences were verified on the original Commons file pages (CC BY 2.0 / CC BY-SA 2.0); credits are shown on each image in the UI and recorded per-file in the manifest.
 
@@ -58,7 +58,7 @@ Pinterest was searched for suitable photographs (cafe coffee meetups, board game
 
 A permissively licensed photograph found outside Pinterest (a CC BY 2.0 Wikimedia Commons image) was not used: it had no Pinterest pin evidence, and using it would breach the Pinterest-exclusive discovery rule. No Pinterest pages were scraped and no access controls were bypassed; pins were read as ordinary web pages.
 
-**Remaining blocker:** for the other twelve seed gatherings, no photograph with verified reuse permission has been found yet (see `blockedGatheringImages` in the manifest); those slots render the branded fallback. This is deliberate: inventing provenance or silently substituting another source would be worse than a placeholder. Further targeted searches for licensed originals behind Pinterest pins found no eligible pins for the four approved photographs either, which is why their manifest records state the actual discovery source.
+**Pinterest attempts:** targeted searches for the four Creative Commons photographs found no corresponding Pinterest pins, and the pins found for other themes showed no reuse licence, which is why manifest records state the actual discovery source (`pinUrl: null`) instead of claiming Pinterest provenance. The remaining twelve photographs come from Pexels under its free licence (project owner authorised Pexels as a source on 2026-12-19); five of them are the exact files previously shipped with recorded Pexels credits, restored from git history with matching SHA-256 hashes.
 
 ## Gathering image assignment
 

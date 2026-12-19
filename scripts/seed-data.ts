@@ -59,7 +59,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 4,
     time: "19:00",
     capacity: 8,
-    imageAssetId: "pending-dinner-vauxhall",
+    imageAssetId: "approved-dinner-vauxhall",
   },
   {
     title: "Board games after work in Borough",
@@ -111,7 +111,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 10,
     time: "12:00",
     capacity: 5,
-    imageAssetId: "pending-walk-greenwich-park",
+    imageAssetId: "approved-walk-greenwich-park",
   },
   {
     title: "Tate Modern highlights with a friendly guide-at-heart",
@@ -124,7 +124,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 6,
     time: "15:00",
     capacity: 5,
-    imageAssetId: "pending-tate-modern",
+    imageAssetId: "approved-tate-modern",
   },
   {
     title: "Natural History Museum earth halls, together",
@@ -137,7 +137,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 5,
     time: "10:30",
     capacity: 6,
-    imageAssetId: "pending-natural-history-museum",
+    imageAssetId: "approved-natural-history-museum",
   },
   {
     title: "British Museum morning: Rosetta Stone and beyond",
@@ -150,7 +150,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 7,
     time: "10:00",
     capacity: 6,
-    imageAssetId: "pending-british-museum",
+    imageAssetId: "approved-british-museum",
   },
   {
     title: "Pages & pastries: bring a book you loved",
@@ -163,7 +163,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 7,
     time: "18:30",
     capacity: 6,
-    imageAssetId: "pending-book-club-piccadilly",
+    imageAssetId: "approved-book-club-piccadilly",
   },
   {
     title: "A quiet hour with poetry in Marylebone",
@@ -176,7 +176,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 9,
     time: "18:00",
     capacity: 4,
-    imageAssetId: "pending-poetry-marylebone",
+    imageAssetId: "approved-poetry-marylebone",
   },
   {
     title: "Photography walk: light through Leake Street",
@@ -189,7 +189,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 8,
     time: "17:30",
     capacity: 5,
-    imageAssetId: "pending-photography-leake-street",
+    imageAssetId: "approved-photography-leake-street",
   },
   {
     title: "Regent's Park sketch crawl",
@@ -202,7 +202,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 8,
     time: "14:00",
     capacity: 5,
-    imageAssetId: "pending-sketch-regents-park",
+    imageAssetId: "approved-sketch-regents-park",
   },
   {
     title: "Hackney lunch club: bring your appetite",
@@ -215,7 +215,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 3,
     time: "12:30",
     capacity: 6,
-    imageAssetId: "pending-lunch-spitalfields",
+    imageAssetId: "approved-lunch-spitalfields",
   },
   {
     title: "New to London? Coffee in Covent Garden",
@@ -228,7 +228,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 2,
     time: "10:30",
     capacity: 6,
-    imageAssetId: "pending-new-to-london-covent-garden",
+    imageAssetId: "approved-new-to-london-covent-garden",
   },
   {
     title: "Community litter-pick and coffee in Victoria Park",
@@ -241,7 +241,7 @@ export const SEED_GATHERINGS: SeedGathering[] = [
     daysAhead: 11,
     time: "10:00",
     capacity: 8,
-    imageAssetId: "pending-litter-pick-victoria-park",
+    imageAssetId: "approved-litter-pick-victoria-park",
   },
 ];
 
