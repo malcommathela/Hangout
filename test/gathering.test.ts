@@ -110,6 +110,62 @@ describe("gatherings", () => {
     });
   });
 
+  it("stores and returns venue coordinates when both are provided", async () => {
+    const created = await create("host-1", {
+      longitude: -0.1278,
+      latitude: 51.5074,
+    });
+    expect(created.statusCode).toBe(201);
+    const body = parseBody(created) as {
+      gathering: Record<string, unknown>;
+    };
+    expect(body.gathering.longitude).toBe(-0.1278);
+    expect(body.gathering.latitude).toBe(51.5074);
+    const id = String(body.gathering.gatheringId);
+    expect(repository.gatherings.get(id)?.longitude).toBe(-0.1278);
+
+    const found = await handler(
+      event({ httpMethod: "GET", path: `/gatherings/${id}` }),
+    );
+    expect(parseBody(found)).toMatchObject({
+      gathering: { longitude: -0.1278, latitude: 51.5074 },
+    });
+    const list = await handler(
+      event({ httpMethod: "GET", path: "/gatherings" }),
+    );
+    expect(parseBody(list)).toMatchObject({
+      gatherings: [{ longitude: -0.1278, latitude: 51.5074 }],
+    });
+  });
+
+  it("omits coordinates when absent and rejects partial or out-of-range pairs", async () => {
+    const created = await create("host-1");
+    const body = parseBody(created) as {
+      gathering: Record<string, unknown>;
+    };
+    expect(body.gathering).not.toHaveProperty("longitude");
+    expect(body.gathering).not.toHaveProperty("latitude");
+
+    expect(
+      (await create("host-1", { longitude: -0.1278 })).statusCode,
+    ).toBe(400);
+    expect((await create("host-1", { latitude: 51.5074 })).statusCode).toBe(
+      400,
+    );
+    expect(
+      (await create("host-1", { longitude: 181, latitude: 51.5074 }))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (await create("host-1", { longitude: -0.1278, latitude: -91 }))
+        .statusCode,
+    ).toBe(400);
+    expect(
+      (await create("host-1", { longitude: "west", latitude: 51.5074 }))
+        .statusCode,
+    ).toBe(400);
+  });
+
   it("rejects a client-supplied hostId", async () => {
     const result = await create("host-1", { hostId: "someone-else" });
     expect(result.statusCode).toBe(400);

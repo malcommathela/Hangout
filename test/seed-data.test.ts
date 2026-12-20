@@ -86,6 +86,21 @@ describe("London seed data", () => {
     }
   });
 
+  it("gives every gathering in-range London venue coordinates", () => {
+    for (const gathering of SEED_GATHERINGS) {
+      expect(gathering.longitude, gathering.title).toBeGreaterThanOrEqual(-180);
+      expect(gathering.longitude, gathering.title).toBeLessThanOrEqual(180);
+      expect(gathering.latitude, gathering.title).toBeGreaterThanOrEqual(-90);
+      expect(gathering.latitude, gathering.title).toBeLessThanOrEqual(90);
+      expect(gathering.latitude, gathering.title).toBeGreaterThan(51);
+      expect(gathering.latitude, gathering.title).toBeLessThan(52);
+      expect(gathering.longitude, gathering.title).toBeGreaterThan(-1);
+      expect(gathering.longitude, gathering.title).toBeLessThan(1);
+    }
+    const points = SEED_GATHERINGS.map((g) => `${g.longitude},${g.latitude}`);
+    expect(new Set(points).size).toBe(points.length);
+  });
+
   it("covers the requested activity mix in London neighbourhoods", () => {
     const activities = new Set(SEED_GATHERINGS.map((g) => g.activityType));
     expect(activities.has("Coffee")).toBe(true);

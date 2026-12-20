@@ -198,6 +198,8 @@ async function seed(): Promise<void> {
         venueName: gathering.venueName,
         venueAddress: gathering.venueAddress,
         city: "London",
+        longitude: gathering.longitude,
+        latitude: gathering.latitude,
         startTime: londonIso(gathering.daysAhead, gathering.time),
         capacity: gathering.capacity,
         imageAssetId: gathering.imageAssetId,

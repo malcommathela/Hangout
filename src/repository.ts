@@ -132,6 +132,9 @@ function toGathering(
     venueName: String(item.venueName),
     venueAddress: String(item.venueAddress),
     city: String(item.city),
+    ...(typeof item.longitude === "number" && typeof item.latitude === "number"
+      ? { longitude: item.longitude, latitude: item.latitude }
+      : {}),
     startTime: String(item.startTime),
     capacity: Number(item.capacity),
     ...(typeof item.imageAssetId === "string" && item.imageAssetId

@@ -68,6 +68,8 @@ export function createGathering(
     venueName: string;
     venueAddress: string;
     city: string;
+    longitude?: number;
+    latitude?: number;
     startTime: string;
     capacity: number;
     imageAssetId?: string;

@@ -104,6 +104,9 @@ function publicGathering(gathering: Gathering) {
     venueName: gathering.venueName,
     venueAddress: gathering.venueAddress,
     city: gathering.city,
+    ...(gathering.longitude !== undefined && gathering.latitude !== undefined
+      ? { longitude: gathering.longitude, latitude: gathering.latitude }
+      : {}),
     startTime: gathering.startTime,
     capacity: gathering.capacity,
     ...(gathering.imageAssetId ? { imageAssetId: gathering.imageAssetId } : {}),

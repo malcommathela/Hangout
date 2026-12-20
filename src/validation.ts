@@ -30,6 +30,8 @@ export const createGatheringSchema = z
     venueName: z.string().trim().min(1).max(120),
     venueAddress: z.string().trim().min(1).max(200),
     city: z.string().trim().min(1).max(80),
+    longitude: z.number().min(-180).max(180).optional(),
+    latitude: z.number().min(-90).max(90).optional(),
     startTime: z.string().datetime({ offset: true }),
     capacity: z.number().int().min(1).max(1000),
     imageAssetId: z
@@ -37,7 +39,15 @@ export const createGatheringSchema = z
       .regex(/^[a-z0-9][a-z0-9-]{1,63}$/)
       .optional(),
   })
-  .strict();
+  .strict()
+  .refine(
+    (value) =>
+      (value.longitude === undefined) === (value.latitude === undefined),
+    {
+      message: "longitude and latitude must be provided together",
+      path: ["longitude"],
+    },
+  );
 
 export const discoveryQuerySchema = z
   .object({
