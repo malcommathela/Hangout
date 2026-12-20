@@ -1,7 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import Image from "next/image";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu01Icon, PlusSignIcon } from "@hugeicons/core-free-icons";
@@ -24,8 +23,15 @@ const links = [
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const { session, signOut } = useAuth();
+  const { session, ready, signOut } = useAuth();
   const [scrolled, setScrolled] = useState(false);
+  const mounted = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
+
+  const signedIn = mounted && ready && session;
   const activeSection = pathname.startsWith("/hosting") || pathname.startsWith("/create")
     ? "hosting"
     : pathname.startsWith("/my-gatherings")
@@ -53,7 +59,7 @@ export function SiteHeader() {
           Holiday Hangout
         </Link>
 
-        {session ? (
+        {signedIn ? (
           <>
             <nav aria-label="Primary" className="hidden items-center gap-1 md:flex">
               {links.map((link) => (
@@ -78,7 +84,12 @@ export function SiteHeader() {
                 Host a gathering
               </Button>
               <Link href="/profile" aria-label="Your profile" className="shrink-0 rounded-full focus-visible:outline-2 focus-visible:outline-forest">
-                <Image src="/images/alex.png" alt="" width={40} height={40} className="size-10 rounded-full object-cover" />
+                <span
+                  aria-hidden="true"
+                  className="flex size-10 items-center justify-center rounded-full bg-forest text-sm font-bold text-white"
+                >
+                  {session.email.trim().charAt(0).toUpperCase() || "Y"}
+                </span>
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger className="rounded-full p-2 text-ink md:hidden" aria-label="Open menu">

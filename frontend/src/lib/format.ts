@@ -42,23 +42,6 @@ export function categoryDisplayLabel(activityType: string): string {
   return activityType;
 }
 
-export function imageForActivity(activityType: string, title = ""): string {
-  const text = `${activityType} ${title}`.toLowerCase();
-  if (text.includes("board game") || text.includes("games")) return "/images/seed/board-games.jpg";
-  if (text.includes("photograph")) return "/images/seed/photography.jpg";
-  if (text.includes("museum") || text.includes("gallery") || text.includes("tate")) return "/images/seed/gallery.jpg";
-  if (text.includes("sketch") || text.includes("draw")) return "/images/sketch.png";
-  if (text.includes("winter") || text.includes("christmas")) return "/images/seed/winter-walk.jpg";
-  if (text.includes("supper") || text.includes("dinner")) return "/images/seed/dinner.jpg";
-  if (text.includes("walk") || text.includes("outdoor") || text.includes("park")) return "/images/walk.png";
-  if (text.includes("book") || text.includes("read") || text.includes("poetry")) return "/images/books.png";
-  if (text.includes("art")) return "/images/sketch.png";
-  if (text.includes("food") || text.includes("meal") || text.includes("lunch")) return "/images/supper.png";
-  if (text.includes("new to london")) return "/images/seed/london-cafe.jpg";
-  if (text.includes("coffee")) return "/images/coffee.png";
-  return "/images/landing.png";
-}
-
 export function activityLabel(activityType: string): string {
   return activityType.toUpperCase();
 }

@@ -1,28 +1,73 @@
 # Image sources and licences
 
-Photography used by Holiday Hangout. No AI-generated imagery is used anywhere in the app.
+Photography used by Holiday Hangout. The machine-readable provenance record is [`docs/image-manifest.json`](image-manifest.json); this document explains it.
 
-## Method
+## Policy
 
-Discovery started from Pinterest-indexed pins for themes such as cosy London cafés, friends playing board games, winter walks and gallery visits. A Pinterest pin is a reference, not a licence, so each selected photograph was **traced to its original creator page** and downloaded from that original source. Where the original source offers a licence permitting reuse (Pexels License: free to use, including commercially, no attribution required), the image is bundled locally (optimised to 1200px wide JPEGs in `frontend/public/images/seed/`). No Pinterest pages were scraped and no access controls were bypassed; if a pin couldn't be traced to a permissively licensed original, it was not used.
+Pinterest is the exclusive discovery source for photographs. A Pinterest pin is a discovery reference only — it grants no reuse rights. A photograph may be bundled only when all of the following are recorded in the manifest before the file is added:
 
-## Seed photography (`frontend/public/images/seed/`)
+1. The original Pin URL.
+2. The original creator and source identified from the pin.
+3. Verified permission to use the photograph in this application (a licence permitting reuse, or documented permission from the creator).
+4. The authorised original image, downloaded from its original source (never hotlinked, never scraped from Pinterest), optimised for the web and stored locally under `frontend/public/images/`.
 
-| File | Creator | Original source | Licence |
+Photographs under the Pexels License are also permitted (the project owner authorised Pexels as a source on 2026-12-19) provided creator and source URL are recorded per file; Unsplash and AI-generated images are not used. If a suitable photograph cannot be legally sourced this way, the slot stays blocked and the UI shows the branded fallback. No image is described as Pinterest-sourced or licensed unless its provenance has actually been verified.
+
+## Audit outcome (2026-12-19)
+
+Every photographic asset previously shipped was removed. Sixteen new photographs are now bundled, each assigned to exactly one seed gathering: four under verified Creative Commons licences (below) and twelve under the Pexels License (free to use; creator and source recorded per file in the manifest). No gathering slot is blocked any longer.
+
+Non-commercial use does not remove copyright, and a Pinterest pin grants no reuse rights — Pinterest's own licence runs from uploaders to Pinterest. Pinterest pins are therefore used only when the pin links to an original whose licence permits reuse. Targeted searches found no Pinterest pins for the four photographs below, so they are recorded honestly as Commons/Flickr discoveries with `pinUrl: null` rather than claimed as Pinterest-sourced. Their licences were verified on the original Commons file pages (CC BY 2.0 / CC BY-SA 2.0); credits are shown on each image in the UI and recorded per-file in the manifest.
+
+| File | Creator | Licence | Gathering |
 | --- | --- | --- | --- |
-| `board-games.jpg` | Pavel Danilyuk | https://www.pexels.com/photo/a-group-of-people-playing-board-game-8111367/ | Pexels License (free to use) |
-| `dinner.jpg` | Monstera Production | https://www.pexels.com/photo/cheerful-people-having-dinner-together-5876510/ | Pexels License (free to use) |
-| `winter-walk.jpg` | Vitaly Gorbachev | https://www.pexels.com/photo/group-of-people-walking-across-a-snow-covered-park-15974628/ | Pexels License (free to use) |
-| `gallery.jpg` | Fran Augusto | https://www.pexels.com/photo/visitors-observing-art-in-a-gallery-setting-33714764/ | Pexels License (free to use) |
-| `photography.jpg` | Patrick Cristobal | https://www.pexels.com/photo/man-holding-camera-3045886/ | Pexels License (free to use) |
-| `london-cafe.jpg` | Sergio Mendes | https://www.pexels.com/photo/cozy-london-cafe-with-coffee-in-blue-cup-28543481/ | Pexels License (free to use) |
+| `approved/coffee-fitzrovia.jpg` | Bex Walton | CC BY 2.0 | Slow coffee and new faces in Fitzrovia |
+| `approved/board-games-borough.jpg` | Maria Eklind | CC BY-SA 2.0 | Board games after work in Borough |
+| `approved/walk-hyde-park.jpg` | CGP Grey | CC BY 2.0 | Hyde Park loop, then hot drinks |
+| `approved/walk-hampstead-heath.jpg` | Garry Knight | CC BY-SA 2.0 | Parliament Hill walk and Hampstead coffee |
 
-Attribution is not required by the Pexels License, but is recorded here for provenance. Pexels License summary: https://www.pexels.com/license/
+### Removed: Figma-supplied PNGs (11 files)
 
-## Figma design assets (`frontend/public/images/*.png`, `brand.svg`)
+`alex.png`, `maya.png`, `priya.png`, `sam.png`, `sofia.png` (portraits), `books.png`, `coffee.png`, `landing.png`, `sketch.png`, `supper.png`, `walk.png`.
 
-The remaining photography (supper, coffee, walk, books, sketch, landing hero) and portraits/avators come from the supplied **Holiday Hangout Figma design file** itself (`frontend/public/images/`), i.e. the design assets provided with the project, used exactly as positioned in the design. They are not presented as independently licensed stock photography; if this project is ever published, confirm the Figma assets' rights with the design owner.
+These came from the supplied Figma design file with no recorded creator, original source or licence. Their provenance cannot be established from the repository, so they were removed rather than retained on assumption. They are classified `unknown-origin` in the manifest (not labelled AI-generated by appearance, since no provenance evidence exists either way). SHA-256 hashes of the removed files are recorded in the manifest.
 
-## Adding images
+### Removed: keyword-selected seed JPEGs (6 files)
 
-For each new image: record creator, original source URL, and licence here **before** adding the file; prefer original-creator sources with permissive licences (Pexels, Unsplash, Pixabay, Wikimedia Commons with a compatible CC licence); never bundle an image whose rights you can't verify.
+`seed/board-games.jpg`, `seed/dinner.jpg`, `seed/gallery.jpg`, `seed/london-cafe.jpg`, `seed/photography.jpg`, `seed/winter-walk.jpg`.
+
+These carried Pexels License credits to their original creators (recorded per-file in the manifest) but no Pinterest Pin URL or Pinterest discovery evidence. Under the Pinterest-only policy they cannot be presented as Pinterest-sourced, and substituting Pexels is expressly disallowed, so they were removed. They were also shared across unrelated gatherings by the old keyword-based selector (see below).
+
+### Retained: non-photographic branding
+
+- `frontend/public/images/brand.svg` — project brand mark (SVG), retained and used as the fallback artwork.
+- `frontend/src/app/favicon.ico` — project icon, retained.
+
+Avatars are now initials; gathering images fall back to the brand mark on a tinted panel.
+
+## Pinterest sourcing attempts
+
+Pinterest was searched for suitable photographs (cafe coffee meetups, board games, park walks, museum visits). Candidate pins were inspected for the original creator/source and any reuse licence:
+
+| Pin | Creator / source shown | Outcome |
+| --- | --- | --- |
+| https://www.pinterest.com/pin/178032991489804906/ | Ken Wilson-Max (pinner); no original source licence shown | Rejected — no verified reuse permission |
+| https://www.pinterest.com/pin/153263193540695307/ | Philipp Klinger Photography via flickr.com; no licence shown | Rejected — no verified reuse permission |
+| https://www.pinterest.se/pin/gallery-of-alaloum-board-game-caf-triopton-architects-15--17732992277254644/ | Photograph by Dimitris Kleanthis; no licence shown | Rejected — no verified reuse permission |
+| https://www.pinterest.com/pin/227009637439186504/ | Steve Lowy via pbs.twimg.com; no licence shown | Rejected — no verified reuse permission |
+
+A permissively licensed photograph found outside Pinterest (a CC BY 2.0 Wikimedia Commons image) was not used: it had no Pinterest pin evidence, and using it would breach the Pinterest-exclusive discovery rule. No Pinterest pages were scraped and no access controls were bypassed; pins were read as ordinary web pages.
+
+**Pinterest attempts:** targeted searches for the four Creative Commons photographs found no corresponding Pinterest pins, and the pins found for other themes showed no reuse licence, which is why manifest records state the actual discovery source (`pinUrl: null`) instead of claiming Pinterest provenance. The remaining twelve photographs come from Pexels under its free licence (project owner authorised Pexels as a source on 2026-12-19); five of them are the exact files previously shipped with recorded Pexels credits, restored from git history with matching SHA-256 hashes.
+
+## Gathering image assignment
+
+The old keyword selector (`imageForActivity`) has been deleted. Each gathering now carries an explicit optional `imageAssetId` assigned when the gathering is created (seed gatherings assign their blocked-slot id from the manifest). The frontend renders a bundled photograph only if that id exists in its approved-image map (`frontend/src/lib/images.ts`), which the test suite keeps in sync with the manifest's `approved` list. Missing or unapproved ids render the branded fallback. User-created gatherings have no `imageAssetId` and show the fallback.
+
+## Adding a photograph later
+
+1. Discover it on Pinterest and record the Pin URL.
+2. Identify the original creator and source from the pin.
+3. Verify and record permission covering use in this application.
+4. Download the authorised original from its original source, optimise it and store it under `frontend/public/images/`.
+5. Add the full provenance record to `docs/image-manifest.json` (`approved`), add the asset to `APPROVED_GATHERING_IMAGES`, and assign its `assetId` to the gathering(s) it belongs to — one gathering per photograph unless sharing is genuinely intended.

@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useAuth } from "@/lib/auth";
+import { safeReturnUrl } from "@/lib/redirect";
 import { createProfile } from "@/lib/api";
 import { cognitoErrorMessage, confirmSignUp, signInWithPassword, signUpWithPassword } from "@/lib/session";
 import { cn } from "@/lib/utils";
@@ -30,9 +31,15 @@ const interestOptions = [
 
 const stepLabels = ["Account", "Interests", "Location"];
 
-export default function SignUpPage() {
+function SignUpContent() {
   const router = useRouter();
-  const { adoptSession } = useAuth();
+  const searchParams = useSearchParams();
+  const { adoptSession, session, ready } = useAuth();
+  const returnUrl = safeReturnUrl(searchParams.get("returnUrl"));
+
+  useEffect(() => {
+    if (ready && session) router.replace(returnUrl);
+  }, [ready, session, router, returnUrl]);
   const [step, setStep] = useState(1);
   const [displayName, setDisplayName] = useState("");
   const [email, setEmail] = useState("");
@@ -62,7 +69,7 @@ export default function SignUpPage() {
     } catch {
       // Profile may already exist or the API may be briefly unavailable; the profile page can create/update it.
     }
-    router.push("/discover");
+    router.replace(safeReturnUrl(returnUrl));
   }
 
   async function onSubmit(event: React.FormEvent) {
@@ -94,6 +101,10 @@ export default function SignUpPage() {
   }
 
   const inputClass = "h-11 rounded-lg border-line bg-white px-3.5 text-[15px] focus-visible:border-terracotta focus-visible:ring-terracotta/30";
+
+  if (!ready || session) {
+    return <p className="px-5 py-16 text-center text-muted-text lg:px-16">Loading…</p>;
+  }
 
   return (
     <div className="bg-canvas px-5 py-14 lg:py-20">
@@ -220,11 +231,19 @@ export default function SignUpPage() {
 
         <p className="mt-6 text-sm text-muted-text">
           Already have an account?{" "}
-          <Link href="/sign-in" className="font-semibold text-terracotta underline-offset-4 hover:underline">
+          <Link href={`/sign-in?returnUrl=${encodeURIComponent(returnUrl)}`} className="font-semibold text-terracotta underline-offset-4 hover:underline">
             Sign in
           </Link>
         </p>
       </section>
     </div>
+  );
+}
+
+export default function SignUpPage() {
+  return (
+    <Suspense fallback={<p className="px-5 py-16 text-center text-muted-text lg:px-16">Loading…</p>}>
+      <SignUpContent />
+    </Suspense>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import {
   ArrowRight01Icon,
@@ -15,12 +15,18 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ApiError, listGatherings } from "@/lib/api";
-import { formatDateLabel, imageForActivity } from "@/lib/format";
+import { GatheringImage } from "@/components/gathering-image";
+import { formatDateLabel } from "@/lib/format";
 import { Gathering } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GatheringCard } from "@/components/gathering-card";
+
+const GatheringMap = dynamic(
+  () => import("@/components/gathering-map").then((mod) => mod.GatheringMap),
+  { ssr: false },
+);
 
 const categories = [
   { label: "All", value: undefined as string | undefined },
@@ -44,6 +50,7 @@ export default function DiscoverPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -82,6 +89,7 @@ export default function DiscoverPage() {
     });
   }, [gatherings, search, spotsOnly]);
 
+  const selectedGathering = visible.find((g) => g.gatheringId === selectedId) ?? null;
   const featured = visible[0];
   const rest = visible.slice(1);
   const hasActiveFilters = Boolean(city.trim() || category.value || dateFrom || spotsOnly || search.trim());
@@ -298,18 +306,43 @@ export default function DiscoverPage() {
               </div>
             </div>
           ) : viewMode === "map" ? (
-            <div className="mt-6 flex flex-col items-center rounded-xl border border-line bg-white px-6 py-24 text-center">
-              <span className="flex size-16 items-center justify-center rounded-full bg-mist text-muted-text">
-                <HugeiconsIcon icon={Location01Icon} size={28} />
-              </span>
-              <h2 className="mt-5 font-display text-2xl font-bold text-ink">Interactive Map View</h2>
-              <p className="mx-auto mt-2 max-w-[420px] text-sm leading-[1.6] text-muted-text">
-                Map visualization is not active yet. When implemented, this view will show geographical markers for all gatherings matching your filters.
-              </p>
-              <Button type="button" onClick={() => setViewMode("list")} className="mt-6 rounded-full bg-forest text-white hover:bg-forest-hover">
-                <HugeiconsIcon icon={ListViewIcon} size={18} />
-                List View
-              </Button>
+            <div className="mt-6">
+              <GatheringMap gatherings={visible} selectedId={selectedId} onSelect={setSelectedId} />
+              {selectedGathering && (
+                <div
+                  data-testid="selected-gathering-preview"
+                  className="mt-4 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-terracotta bg-white p-5 shadow-[0_2px_12px_rgba(28,21,16,0.08)]"
+                >
+                  <div className="min-w-0">
+                    <h2 className="font-display text-2xl font-bold text-ink">{selectedGathering.title}</h2>
+                    <p className="mt-1 text-sm text-muted-text">
+                      {formatDateLabel(selectedGathering.startTime)} · {selectedGathering.venueName},{" "}
+                      {selectedGathering.city}
+                    </p>
+                    <p className="text-sm text-muted-text">
+                      {Math.max(selectedGathering.capacity - selectedGathering.confirmedCount, 0)} spots left
+                    </p>
+                  </div>
+                  <Button
+                    render={<Link href={`/gatherings/${selectedGathering.gatheringId}`} />}
+                    className="h-11 rounded-full bg-forest px-5 text-sm font-semibold text-white hover:bg-forest-hover"
+                  >
+                    View gathering
+                    <HugeiconsIcon icon={ArrowRight01Icon} size={16} />
+                  </Button>
+                </div>
+              )}
+              <h2 className="mt-10 font-display text-3xl font-bold text-ink">Gatherings on the map</h2>
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {visible.map((gathering) => (
+                  <GatheringCard
+                    key={gathering.gatheringId}
+                    gathering={gathering}
+                    selected={gathering.gatheringId === selectedId}
+                    onSelect={setSelectedId}
+                  />
+                ))}
+              </div>
             </div>
           ) : (
             <>
@@ -331,12 +364,10 @@ export default function DiscoverPage() {
                     </Button>
                   </div>
                   <div className="relative min-h-[220px] flex-1">
-                    <Image
-                      src={imageForActivity(featured.activityType, featured.title)}
-                      alt=""
-                      fill
+                    <GatheringImage
+                      gathering={featured}
                       sizes="(max-width: 1024px) 100vw, 714px"
-                      className="object-cover"
+                      iconSize={72}
                     />
                   </div>
                 </div>

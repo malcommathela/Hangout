@@ -6,7 +6,14 @@ import {
 } from "@aws-sdk/client-cognito-identity-provider";
 import { existsSync, readFileSync, rmSync, writeFileSync } from "fs";
 import { join } from "path";
-import { londonIso, SEED_GATHERINGS, SEED_HOSTS, SEED_PARTICIPANT, SEEDED_REQUESTS } from "./seed-data";
+import {
+  isDuplicateSeedGathering,
+  londonIso,
+  SEED_GATHERINGS,
+  SEED_HOSTS,
+  SEED_PARTICIPANT,
+  SEEDED_REQUESTS,
+} from "./seed-data";
 
 const apiUrl = (process.env.API_URL ?? "").replace(/\/$/, "");
 const userPoolId = process.env.USER_POOL_ID ?? "";
@@ -60,7 +67,12 @@ interface GatheringResponse {
 }
 
 interface GatheringsListResponse {
-  gatherings: Array<{ gatheringId: string; title: string }>;
+  gatherings: Array<{
+    gatheringId: string;
+    title: string;
+    venueName: string;
+    activityType: string;
+  }>;
   nextCursor?: string;
 }
 
@@ -109,17 +121,17 @@ async function ensureUser(host: { email: string; displayName: string; city: stri
   return token;
 }
 
-async function listAllGatheringTitles(): Promise<Set<string>> {
-  const titles = new Set<string>();
+async function listAllGatherings(): Promise<GatheringsListResponse["gatherings"]> {
+  const gatherings: GatheringsListResponse["gatherings"] = [];
   let cursor: string | undefined;
   do {
     const query = new URLSearchParams({ limit: "50" });
     if (cursor) query.set("cursor", cursor);
     const result = await apiRequest<GatheringsListResponse>(`/gatherings?${query.toString()}`);
-    for (const gathering of result.body.gatherings ?? []) titles.add(gathering.title);
+    gatherings.push(...(result.body.gatherings ?? []));
     cursor = result.body.nextCursor;
   } while (cursor);
-  return titles;
+  return gatherings;
 }
 
 function readState(): SeedState {
@@ -159,14 +171,17 @@ async function seed(): Promise<void> {
     console.log(`Ready host: ${host.email}`);
   }
 
-  const existingTitles = await listAllGatheringTitles();
+  const existingGatherings = await listAllGatherings();
   const state: SeedState = readState();
   const knownByTitle = new Map(state.gatherings.map((g) => [g.title, g]));
   let created = 0;
   let skipped = 0;
 
   for (const gathering of SEED_GATHERINGS) {
-    if (existingTitles.has(gathering.title) || knownByTitle.has(gathering.title)) {
+    if (
+      knownByTitle.has(gathering.title) ||
+      isDuplicateSeedGathering(gathering, existingGatherings)
+    ) {
       skipped += 1;
       console.log(`Skip existing: ${gathering.title}`);
       continue;
@@ -183,14 +198,23 @@ async function seed(): Promise<void> {
         venueName: gathering.venueName,
         venueAddress: gathering.venueAddress,
         city: "London",
+        longitude: gathering.longitude,
+        latitude: gathering.latitude,
         startTime: londonIso(gathering.daysAhead, gathering.time),
         capacity: gathering.capacity,
+        imageAssetId: gathering.imageAssetId,
       },
     });
     if (result.status !== 201) {
       throw new Error(`Creating "${gathering.title}" failed (${result.status}): ${JSON.stringify(result.body)}`);
     }
     created += 1;
+    existingGatherings.push({
+      gatheringId: result.body.gathering.gatheringId,
+      title: gathering.title,
+      venueName: gathering.venueName,
+      activityType: gathering.activityType,
+    });
     state.gatherings.push({
       gatheringId: result.body.gathering.gatheringId,
       title: gathering.title,

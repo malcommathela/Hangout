@@ -6,8 +6,11 @@ export interface Gathering {
   venueName: string;
   venueAddress: string;
   city: string;
+  longitude?: number;
+  latitude?: number;
   startTime: string;
   capacity: number;
+  imageAssetId?: string;
   confirmedCount: number;
   status: "OPEN" | "CANCELLED";
   createdAt: string;

@@ -1,27 +1,48 @@
-import Image from "next/image";
 import Link from "next/link";
-import { categoryDisplayLabel, formatCardDate, imageForActivity, placesLabel } from "@/lib/format";
+import { UserGroupIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
+import { GatheringImage } from "@/components/gathering-image";
+import { categoryDisplayLabel, formatCardDate, placesLabel } from "@/lib/format";
 import { Gathering } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function GatheringCard({ gathering, className }: { gathering: Gathering; className?: string }) {
+export function GatheringCard({
+  gathering,
+  className,
+  selected,
+  onSelect,
+}: {
+  gathering: Gathering;
+  className?: string;
+  selected?: boolean;
+  onSelect?: (gatheringId: string) => void;
+}) {
   const isFull = gathering.confirmedCount >= gathering.capacity;
   const isCancelled = gathering.status === "CANCELLED";
   return (
     <Link
       href={`/gatherings/${gathering.gatheringId}`}
+      data-gathering-id={gathering.gatheringId}
+      data-selected={selected ? "true" : undefined}
+      aria-current={selected ? "true" : undefined}
+      onClick={
+        onSelect
+          ? (event) => {
+              event.preventDefault();
+              onSelect(gathering.gatheringId);
+            }
+          : undefined
+      }
       className={cn(
         "group block overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(28,21,16,0.08)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,21,16,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+        selected && "border-terracotta ring-2 ring-terracotta/60",
         className,
       )}
     >
       <div className="relative aspect-[4/3] overflow-hidden">
-        <Image
-          src={imageForActivity(gathering.activityType, gathering.title)}
-          alt=""
-          fill
+        <GatheringImage
+          gathering={gathering}
           sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 390px"
-          className="object-cover transition duration-300 group-hover:scale-[1.03]"
         />
         <span className="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-ink backdrop-blur-sm">
           {categoryDisplayLabel(gathering.activityType)}
@@ -51,13 +72,12 @@ export function GatheringCard({ gathering, className }: { gathering: Gathering; 
             {gathering.venueName} · {gathering.city}
           </p>
         </div>
-        <Image
-          src="/images/alex.png"
-          alt=""
-          width={36}
-          height={36}
-          className="mt-1 size-9 shrink-0 rounded-full object-cover"
-        />
+        <span
+          aria-hidden="true"
+          className="mt-1 flex size-9 shrink-0 items-center justify-center rounded-full bg-sage text-forest"
+        >
+          <HugeiconsIcon icon={UserGroupIcon} size={18} />
+        </span>
       </div>
     </Link>
   );

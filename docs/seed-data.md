@@ -1,13 +1,16 @@
 # London seed data
 
-Realistic demo gatherings served by the existing backend and stored in LocalStack DynamoDB — seeded through the public API (no direct database writes, no mocked responses, no schema changes).
+Realistic demo gatherings served by the existing backend and stored in LocalStack DynamoDB — seeded through the public API (no direct database writes, no mocked responses).
 
 ## What gets seeded
 
-- **18 London gatherings** (`scripts/seed-data.ts`): coffee meetups, a winter supper, board-game evenings, lunches, winter walks, gallery/museum visits, a photography walk, book/poetry gatherings, new-to-London socials and a community litter-pick — across Fitzrovia, Vauxhall, Borough, Waterloo, Westminster, Camden, Hampstead, Greenwich, Hackney and Covent Garden.
-- **Venues are real public places** whose addresses were verified against the venues' own websites (Kaffeine, Bonnington Café, Bad Moon Cafe Borough, Draughts Waterloo, Waterstones Piccadilly, Daunt Books Marylebone, Tate Modern, plus named Royal Parks / public spaces). Nothing implies any venue partnered with, approved, or reserved for Holiday Hangout — meetups are informal public-space gatherings and guests pay for their own food/drink.
+- **16 unique London gatherings** (`scripts/seed-data.ts`), each with a distinct venue, activity pairing and title: slow coffee in Fitzrovia, a long-table dinner in Vauxhall, board games in Borough, park walks in Hyde Park, Hampstead Heath and Greenwich Park, Tate Modern / Natural History Museum / British Museum visits, a Piccadilly book club, a Marylebone poetry evening, a Leake Street photography walk, a Regent's Park sketch crawl, a Spitalfields lunch club, a new-to-London coffee in Covent Garden, and a community litter-pick in Victoria Park.
+- **Duplicates removed in this revision:** the second board-game evening (Draughts Waterloo), the St James's Park walk, the Southbank winter-market walk and the Victoria Park Sunday wander were dropped — they repeated activities, venues or near-identical descriptions of gatherings already in the set (Victoria Park previously appeared twice, and the Draughts/Leake Street address was shared by two gatherings). Natural History Museum and British Museum visits and the sketch crawl keep the culture mix diverse without repeating a venue.
+- **Venues are real public places** (Kaffeine, Bonnington Café, Bad Moon Cafe, Tate Modern, Natural History Museum, British Museum, Waterstones Piccadilly, Daunt Books, Spitalfields Market, plus named Royal Parks / public spaces) at their published addresses. Nothing implies any venue partnered with, approved, or reserved for Holiday Hangout — meetups are informal public-space gatherings and guests pay for their own food/drink.
+- **Coordinates:** every seed gathering carries `longitude`/`latitude` (in `scripts/seed-data.ts`, sent through the API by `scripts/seed.ts`) taken from the venue postcode centroid published by postcodes.io (retrieved 2026-12-20; see [`docs/mapbox-discovery.md`](mapbox-discovery.md)). They place gatherings on the Discover map; gatherings without coordinates simply show in the list only.
 - **Dates are computed at seed time** in Europe/London (`londonIso(daysAhead, "HH:MM")` in `scripts/seed-data.ts`), always in the future, spread over the next two weeks — nothing hard-coded goes stale.
-- **Capacity** 3–8 per gathering; all start `OPEN` with available places (one seeded approval fills a place in the board-games gathering, so cards show realistic remaining capacity).
+- **Capacity** 4–8 per gathering; all start `OPEN` with available places (one seeded approval fills a place in the board-games gathering, so cards show realistic remaining capacity).
+- **Photographs:** every seed gathering carries an explicit `imageAssetId` naming its own approved photograph (`approved-…`: four Creative Commons, twelve Pexels-licensed; see [`docs/image-licenses.md`](image-licenses.md)). Never point `imageAssetId` at an asset that is not approved in `docs/image-manifest.json`; unapproved or missing ids render the branded fallback.
 - **Demo hosts** (5) plus one demo participant, provisioned in the local Cognito pool with profiles consistent with the existing schema. Seeded participation: the participant has two pending requests and one host-approved request, so Hosting/My gatherings look alive immediately.
 
 ## Demo accounts (local only)
@@ -39,16 +42,15 @@ The script **refuses to run against anything that isn't a local endpoint** (API 
 
 ## Idempotency and reset
 
-- Running `npm run seed` again creates **0 duplicates**: existing gathering titles (from discovery) and tracked IDs (`.seed-state.json`, gitignored) are skipped, and duplicate participation requests are tolerated.
-- `npm run seed:clear` cancels **only** the gatherings recorded in `.seed-state.json` (user-created gatherings are preserved), then removes the state file. Demo users are left in place (delete them in Cognito if you want them gone). Run `npm run seed` afterwards to restore the full demo set — the clear→reseed cycle is verified.
-- Cancelled seed gatherings disappear from discovery (existing API behaviour).
+- Running `npm run seed` again creates **0 duplicates**: gatherings are skipped when their tracked state entry exists or when `isDuplicateSeedGathering` matches an existing gathering by normalised title, by (title, venue, activity) key, or by same-venue near-identical title. Duplicate participation requests are tolerated.
+- `npm run seed:clear` cancels **only** the gatherings recorded in `.seed-state.json` (user-created gatherings are preserved), then removes the state file. Demo users are left in place (delete them in Cognito if you want them gone). Run `npm run seed` afterwards to restore the full demo set.
 
 ## Adding another city later
 
-1. Add venues with verified addresses and write gatherings in `scripts/seed-data.ts` (same fields; `city` is sent to the API, `neighbourhood` is documentation/description context).
+1. Add venues with verified addresses and write gatherings in `scripts/seed-data.ts` (same fields, including a unique `imageAssetId` slot; `city` is sent to the API, `neighbourhood` is documentation/description context).
 2. Keep capacities 3–8, keep `londonIso`-style runtime-relative dates (generalise the timezone helper per city), and give titles unique names so idempotency keeps working.
-3. Add photography to `frontend/public/images/seed/` with licence records in [`docs/image-licenses.md`](image-licenses.md), and a keyword rule in `frontend/src/lib/format.ts` (`imageForActivity`) so cards pick it up.
+3. Add photography only through the Pinterest provenance process in [`docs/image-licenses.md`](image-licenses.md): record the pin, creator and verified permission in `docs/image-manifest.json` before bundling any file, then assign its asset id to the gathering.
 
 ## Tests
 
-`test/seed-data.test.ts` (root `npm test`) covers: 15–20 unique titles, valid host references, capacities 3–8, London venue addresses, activity/neighbourhood coverage, future dates, and Europe/London winter/summer UTC conversion.
+`test/seed-data.test.ts` (root `npm test`) covers: 15–20 unique titles, no exact/near-duplicate gatherings (venue+activity and description uniqueness), valid host references, capacities 3–8, London venue addresses, activity/neighbourhood coverage, unique well-formed image slots, duplicate-detection behaviour matching the seed command, future dates, and Europe/London winter/summer UTC conversion. `test/images.test.ts` covers manifest provenance, bundled-file hashes and per-gathering assignments.

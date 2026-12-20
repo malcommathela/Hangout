@@ -26,6 +26,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { RequireAuth } from "@/components/require-auth";
+import { parseCoordinatePair } from "@/lib/coordinates";
 
 const activityTiles = [
   { label: "Food & drink", icon: Restaurant01Icon },
@@ -58,6 +59,8 @@ function CreateGatheringForm() {
   const [time, setTime] = useState("");
   const [venueName, setVenueName] = useState("");
   const [venueAddress, setVenueAddress] = useState("");
+  const [longitude, setLongitude] = useState("");
+  const [latitude, setLatitude] = useState("");
   const [city, setCity] = useState("");
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -75,6 +78,8 @@ function CreateGatheringForm() {
       if (!venueName.trim()) errors.venueName = "Choose a public venue name.";
       if (!venueAddress.trim()) errors.venueAddress = "Add the venue's street address.";
       if (!city.trim()) errors.city = "Add the city.";
+      const coords = parseCoordinatePair(longitude, latitude);
+      if (coords && "error" in coords) errors.coordinates = coords.error;
     }
     if (current === 3) {
       const capacityNumber = Number(capacity);
@@ -105,6 +110,12 @@ function CreateGatheringForm() {
       setFormError("Your session has expired. Please sign in again.");
       return;
     }
+    const coords = parseCoordinatePair(longitude, latitude);
+    if (coords && "error" in coords) {
+      setFieldErrors({ coordinates: coords.error });
+      setStep(2);
+      return;
+    }
     setBusy(true);
     try {
       const result = await createGathering(token, {
@@ -114,6 +125,7 @@ function CreateGatheringForm() {
         venueName: venueName.trim(),
         venueAddress: venueAddress.trim(),
         city: city.trim(),
+        ...(coords ? { longitude: coords.longitude, latitude: coords.latitude } : {}),
         startTime: startTime.toISOString(),
         capacity: Number(capacity),
       });
@@ -256,6 +268,20 @@ function CreateGatheringForm() {
                     <p className="text-xs text-muted-text">Use a public venue, never a residential address.</p>
                     <FieldError message={fieldErrors.venueAddress} />
                   </div>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="longitude">Venue longitude (optional)</Label>
+                      <Input id="longitude" inputMode="decimal" value={longitude} onChange={(e) => setLongitude(e.target.value)} placeholder="-0.1278" className={inputClass} />
+                    </div>
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="latitude">Venue latitude (optional)</Label>
+                      <Input id="latitude" inputMode="decimal" value={latitude} onChange={(e) => setLatitude(e.target.value)} placeholder="51.5074" className={inputClass} />
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-text">
+                    Coordinates place your gathering on the discovery map. Copy them from the venue&apos;s public map pin — add both, or leave both blank.
+                  </p>
+                  <FieldError message={fieldErrors.coordinates} />
                 </div>
               </div>
             )}
@@ -296,6 +322,9 @@ function CreateGatheringForm() {
                   </p>
                   <p className="text-sm text-muted-text">{venueName}{city ? ` · ${city}` : ""}</p>
                   <p className="text-sm text-muted-text">{venueAddress}</p>
+                  {longitude.trim() && latitude.trim() && (
+                    <p className="text-sm text-muted-text">Map location: {latitude.trim()}, {longitude.trim()}</p>
+                  )}
                 </div>
               </div>
             )}

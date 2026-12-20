@@ -68,8 +68,11 @@ export function createGathering(
     venueName: string;
     venueAddress: string;
     city: string;
+    longitude?: number;
+    latitude?: number;
     startTime: string;
     capacity: number;
+    imageAssetId?: string;
   },
 ): Promise<{ gathering: Gathering }> {
   return request("/gatherings", { method: "POST", token, body });

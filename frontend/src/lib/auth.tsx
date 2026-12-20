@@ -5,6 +5,7 @@ import {
   clearSession,
   getStoredSession,
   getValidAccessToken,
+  restoreSession,
   Session,
   signInWithPassword,
 } from "./session";
@@ -34,15 +35,19 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setSession(getStoredSession());
-      setReady(true);
-    });
+    let cancelled = false;
+    void restoreSession()
+      .catch(() => null)
+      .then((restored) => {
+        if (cancelled) return;
+        setSession(restored);
+        setReady(true);
+      });
     const onChange = () => setSession(getStoredSession());
     window.addEventListener("hh-session-changed", onChange);
     window.addEventListener("storage", onChange);
     return () => {
-      window.cancelAnimationFrame(frame);
+      cancelled = true;
       window.removeEventListener("hh-session-changed", onChange);
       window.removeEventListener("storage", onChange);
     };
