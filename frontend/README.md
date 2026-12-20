@@ -22,7 +22,7 @@ Every state variant in Figma is implemented as a live state (loading skeletons, 
 
 ## Documented decisions where the API/Figma don't fully align
 
-- **OJO items the API can't support yet** (documented in [`docs/ojo-redesign.md`](../docs/ojo-redesign.md)): photo upload in Create, Saved tab in My Gatherings, profile stats/reviews, social sign-in, and the Discover map toggle were not faked — they're omitted until backend support exists.
+- **OJO items the API can't support yet** (documented in [`docs/ojo-redesign.md`](../docs/ojo-redesign.md)): photo upload in Create, Saved tab in My Gatherings, profile stats/reviews, and social sign-in were not faked — they're omitted until backend support exists. The Discover map toggle is now implemented with Mapbox (see `docs/mapbox-discovery.md`); it needs `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` for live tiles and falls back to the list without one.
 - **Password field** added to Sign up; Cognito requires a password. A confirmation-code step appears only when Cognito reports the user unconfirmed.
 - **Host identity**: public gathering responses deliberately omit host identity, and there is no endpoint to fetch another user's profile or list "gatherings I host." Therefore: details/hosting cards say "Hosted by a neighbor" (never inventing a name), and hosted gatherings are tracked in this browser's localStorage (`hh.hosted.v1`, recorded when you create a gathering) plus a best-effort probe of open gatherings via the host-only participations endpoint. This keeps the existing backend unchanged.
 - **Participant names** on hosting request cards: the API returns user IDs only (privacy by design), so cards show "A neighbor" with the request date.
@@ -49,6 +49,8 @@ Every state variant in Figma is implemented as a live state (loading skeletons, 
    `EXTRA_CORS_ALLOWED_ORIGINS=http://localhost:3000` is required: LocalStack blocks browser-originated Cognito calls by default (its log names this exact setting). Without the emulator running, the app shows "Could not reach the Holiday Hangout API. Is LocalStack running?" — it never silently falls back to mocks.
 
 2. Copy `frontend/.env.example` to `frontend/.env.local` and fill in the stack outputs (`ApiUrl`, `UserPoolId`, `UserPoolClientId`) from the deploy. All URLs are environment-driven (`NEXT_PUBLIC_*`); no values are hardcoded in source (the LocalStack defaults in `src/lib/config.ts` are fallback placeholders only).
+
+Map View on Discover uses Mapbox GL JS (`mapbox-gl`, loaded client-side only). Set a URL-restricted public token as `NEXT_PUBLIC_MAPBOX_ACCESS_TOKEN` in `frontend/.env.local` (see `frontend/.env.example`); without it, Map View shows a “not configured yet” panel and the list keeps working. For deterministic tests without a token or live tiles, append `?mapboxTestMode=1` to `/discover` (Mapbox `testMode`). Details, coordinate sourcing, and validation: [`docs/mapbox-discovery.md`](../docs/mapbox-discovery.md).
 
 3. Run the frontend:
 
