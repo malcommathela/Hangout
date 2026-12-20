@@ -147,3 +147,60 @@
     letter-spacing: -0.01em;
   }
 }
+
+.hh-gathering-marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 2px solid #ffffff;
+  background: #c4522a;
+  box-shadow: 0 2px 10px rgba(28, 21, 16, 0.35);
+  cursor: pointer;
+  padding: 0;
+}
+
+.hh-gathering-marker:focus-visible {
+  outline: 3px solid #1c1510;
+  outline-offset: 2px;
+}
+
+.hh-gathering-marker-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 9999px;
+  background: #ffffff;
+}
+
+.hh-gathering-marker-selected {
+  background: #1c1510;
+  transform: scale(1.25);
+}
+
+.hh-map-popup {
+  font-family: var(--font-sans);
+  color: #1c1510;
+  min-width: 180px;
+}
+
+.hh-map-popup-title {
+  font-weight: 700;
+  font-size: 15px;
+  margin: 0 0 4px;
+}
+
+.hh-map-popup p {
+  margin: 2px 0;
+  font-size: 13px;
+  color: #8a7f77;
+}
+
+.hh-map-popup a {
+  display: inline-block;
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c4522a;
+}

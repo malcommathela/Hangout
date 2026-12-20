@@ -6,14 +6,36 @@ import { categoryDisplayLabel, formatCardDate, placesLabel } from "@/lib/format"
 import { Gathering } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
-export function GatheringCard({ gathering, className }: { gathering: Gathering; className?: string }) {
+export function GatheringCard({
+  gathering,
+  className,
+  selected,
+  onSelect,
+}: {
+  gathering: Gathering;
+  className?: string;
+  selected?: boolean;
+  onSelect?: (gatheringId: string) => void;
+}) {
   const isFull = gathering.confirmedCount >= gathering.capacity;
   const isCancelled = gathering.status === "CANCELLED";
   return (
     <Link
       href={`/gatherings/${gathering.gatheringId}`}
+      data-gathering-id={gathering.gatheringId}
+      data-selected={selected ? "true" : undefined}
+      aria-current={selected ? "true" : undefined}
+      onClick={
+        onSelect
+          ? (event) => {
+              event.preventDefault();
+              onSelect(gathering.gatheringId);
+            }
+          : undefined
+      }
       className={cn(
         "group block overflow-hidden rounded-xl border border-line bg-white shadow-[0_2px_12px_rgba(28,21,16,0.08)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_8px_24px_rgba(28,21,16,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest",
+        selected && "border-terracotta ring-2 ring-terracotta/60",
         className,
       )}
     >
