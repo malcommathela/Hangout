@@ -77,6 +77,8 @@ async function createGathering(
   await page.getByLabel("Public venue name").fill("Pavilion Café");
   await page.getByLabel("City", { exact: true }).fill(city);
   await page.getByLabel("Public venue address").fill("1 Park Lane, London");
+  await page.getByLabel("Venue longitude (optional)").fill("-0.1278");
+  await page.getByLabel("Venue latitude (optional)").fill("51.5074");
   await page.getByRole("button", { name: "Continue" }).click();
   await page.getByLabel("Maximum capacity").fill(overrides.capacity ?? "6");
   await page.screenshot({ path: `test-results/screenshots/create-${overrides.title.slice(0, 12)}.png`, fullPage: true });
@@ -112,6 +114,16 @@ test("complete host-to-participant workflow against the local backend", async ({
   const participantContext: BrowserContext = await browser.newContext();
   const participantPage = await participantContext.newPage();
   await signUp(participantPage, participant);
+  await participantPage.goto("/discover?mapboxTestMode=1");
+  await participantPage.getByLabel("Search gatherings").fill(mainTitle);
+  await participantPage.getByRole("button", { name: "Map View" }).click();
+  await expect(participantPage.getByTestId("gathering-map")).toHaveAttribute("data-map-status", "ready", {
+    timeout: 30_000,
+  });
+  await participantPage.getByRole("button", { name: new RegExp(`Show ${mainTitle}`) }).click();
+  await expect(participantPage.getByTestId("selected-gathering-preview")).toContainText(mainTitle);
+  await expect(participantPage.getByTestId("selected-gathering-preview").getByRole("link", { name: /View gathering/ })).toBeVisible();
+  await participantPage.screenshot({ path: "test-results/screenshots/map-discovery-desktop.png", fullPage: true });
   await participantPage.goto("/discover");
   await participantPage.getByLabel("Search gatherings").fill(mainTitle);
   await participantPage.getByRole("link", { name: /View gathering/ }).first().click();
